@@ -30,11 +30,11 @@ Dragon Studio/
 │  │  ├─ IntroOverlay.astro  ← 开场动画遮罩
 │  │  └─ Logo.astro          ← 品牌标记包装（自适应深浅色）
 │  ├─ pages/
-│  │  ├─ index.astro         ← 中文首页
-│  │  ├─ projects/[...slug].astro ← 中文详情
-│  │  ├─ en/index.astro      ← 英文首页
-│  │  ├─ en/projects/[...slug].astro ← 英文详情
-│  │  └─ 404.astro
+│  │  ├─ index.astro         ← 英文首页（默认语言）
+│  │  ├─ projects/[...slug].astro ← 英文详情
+│  │  ├─ zh/index.astro      ← 中文首页
+│  │  ├─ zh/projects/[...slug].astro ← 中文详情
+│  │  └─ 404.astro           ← 英文 404（中文的在 zh/404.astro）
 │  └─ styles/global.css      ← 全站样式、深/浅两套配色变量
 ├─ serve.py                  ← 本地预览服务（把 dist 挂到 /Dragon-Studio 前缀）
 ├─ 打开网站.command           ← 双击就预览，不用记命令
@@ -156,12 +156,12 @@ thumbnail:
 - `--line`、`--tint`、`--card-a` 等语义变量，两套主题各有一套值
 - `--stroke` 是描边字（首屏 STUDIO、联系区、404 的镂空大字），浅色下必须压深
 
-主题默认跟随系统 `prefers-color-scheme`，用户点右上角月亮/太阳后写进 `localStorage` 的 `ds-theme`，下次直接生效。
+主题默认**深色**，用户点右上角月亮/太阳后写进 `localStorage` 的 `ds-theme`，下次直接生效。
 变量名 `--mark-tone` / `--mark-glow` 控制 logo 在浅色下的压暗程度和光晕。
 
 ### 6. 语言（中 / 英）
 
-中文是默认语言，**不带前缀**；英文在 `/en/` 下面。
+英文是默认语言，**不带前缀**（根路径 `/`）；中文在 `/zh/` 下面。
 
 | 文件 | 作用 |
 |---|---|
@@ -173,7 +173,7 @@ thumbnail:
 语言切换按钮才能对上同一个项目。
 
 - 页面结构只有一份（`src/views/Home.astro`、`src/views/Project.astro`），两种语言共用
-- 站内链接统一走 `localeUrl('/projects/x', lang)`，它会自动补 `base` 和 `/en` 前缀
+- 站内链接统一走 `localeUrl('/projects/x', lang)`，它会自动补 `base` 和 `/zh` 前缀
 - 右上角语言按钮的地址由 `altLangHref()` 算，会自动保留当前页
 - 顶部的 `<link rel="alternate" hreflang>` 也一并生成好了
 

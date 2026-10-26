@@ -23,11 +23,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang={c.htmlLang}>
+<html lang={c.htmlLang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      // 1) 尽早定主题，避免先闪一下白/黑
+      // 1) 尽早定主题，避免先闪一下白/黑。默认深色
       // 2) 只有 JS 活着才启用"先隐藏再入场"，否则脚本失效时整页空白
       (function () {
         var KEY = 'ds-theme';
@@ -35,13 +35,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         try {
           t = localStorage.getItem(KEY);
         } catch (e) {}
-        if (t !== 'light' && t !== 'dark') {
-          t =
-            window.matchMedia &&
-            window.matchMedia('(prefers-color-scheme: light)').matches
-              ? 'light'
-              : 'dark';
-        }
+        if (t !== 'light' && t !== 'dark') t = 'dark';
         document.documentElement.setAttribute('data-theme', t);
         document.documentElement.classList.add('js-reveal');
       })();

@@ -234,7 +234,8 @@ export const copy = {
 } as const;
 
 export type Lang = keyof typeof copy;
-export const LANGS: Lang[] = ['zh', 'en'];
-export const DEFAULT_LANG: Lang = 'zh';
+export const LANGS: Lang[] = ['en', 'zh'];
+/** 英文是默认语言 —— 根路径 / 就是英文，中文挂在 /zh/ 下面 */
+export const DEFAULT_LANG: Lang = 'en';
 
 export const t = (lang: Lang) => copy[lang];
