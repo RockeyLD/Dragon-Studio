@@ -1,10 +1,16 @@
 # Dragon Studio
-[![en](https://img.shields.io/badge/docs-English-blue.svg)](README.md)
-[![zh-CN](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-red.svg)](README.zh-CN.md)
+
+<p align="center">
+  <a href="https://rockeyld.github.io/Dragon-Studio/">
+    <img src="https://img.shields.io/badge/%E2%96%B6_LIVE-rockeyld.github.io%2FDragon--Studio-0b1220?style=for-the-badge&labelColor=2be0ff" alt="Live site" height="44">
+  </a>
+</p>
 
 The official website of Dragon Studio — an independent creative studio building real-time visuals, interactive experiences and small games.
 
-Official Link: [https://rockeyld.github.io/Dragon-Studio](https://rockeyld.github.io/Dragon-Studio/)
+**Official Link: <https://rockeyld.github.io/Dragon-Studio/>**
+
+[English](README.md) · [中文](README.zh-CN.md)
 
 ---
 
