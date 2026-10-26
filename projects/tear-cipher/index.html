@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="zh-CN" data-astro-cid-5hce7sga> <head><meta charset="utf-8"><script>
+      // 1) 尽早定主题，避免先闪一下白/黑
+      // 2) 只有 JS 活着才启用"先隐藏再入场"，否则脚本失效时整页空白
+      (function () {
+        var KEY = 'ds-theme';
+        var t = null;
+        try {
+          t = localStorage.getItem(KEY);
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.add('js-reveal');
+      })();
+    </script><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tear Cipher — Dragon Studio</title><meta name="description" content="Tear Cipher 是一个单文件网页工具：把想说的话变成一条看起来像乱码的纸带，撕开的瞬间才读出英文。字形可以自己手写画出来。"><link rel="canonical" href="https://rockeyld.github.io/Dragon-Studio/projects/tear-cipher/"><link rel="alternate" hreflang="zh-CN" href="/Dragon-Studio/projects/tear-cipher/"><link rel="alternate" hreflang="en" href="/Dragon-Studio/en/projects/tear-cipher/"><link rel="alternate" hreflang="x-default" href="/Dragon-Studio/"><link rel="icon" type="image/svg+xml" href="/Dragon-Studio/favicon.svg"><meta name="theme-color" content="#070b0e"><meta name="generator" content="Astro v5.18.2"><meta property="og:type" content="website"><meta property="og:site_name" content="Dragon Studio"><meta property="og:title" content="Tear Cipher — Dragon Studio"><meta property="og:description" content="Tear Cipher 是一个单文件网页工具：把想说的话变成一条看起来像乱码的纸带，撕开的瞬间才读出英文。字形可以自己手写画出来。"><meta property="og:url" content="https://rockeyld.github.io/Dragon-Studio/projects/tear-cipher/"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Tear Cipher — Dragon Studio"><meta name="twitter:description" content="Tear Cipher 是一个单文件网页工具：把想说的话变成一条看起来像乱码的纸带，撕开的瞬间才读出英文。字形可以自己手写画出来。"><link rel="stylesheet" href="/Dragon-Studio/_assets/index.BWzqDTin.css">
+<style>.thumb__img[data-astro-cid-fvkv5so3],.thumb__svg[data-astro-cid-fvkv5so3]{width:100%;height:100%;object-fit:cover;display:block}
+</style>
+<link rel="stylesheet" href="/Dragon-Studio/_assets/_slug_.CDqttDfh.css"></head> <body data-astro-cid-5hce7sga> <a class="skip" href="#main" data-astro-cid-5hce7sga>跳到正文</a> <header class="site-header" data-astro-cid-3ef6ksr2> <div class="wrap site-header__inner" data-astro-cid-3ef6ksr2> <a href="/Dragon-Studio/" class="site-header__logo" aria-label="Dragon Studio" data-astro-cid-3ef6ksr2> <span class="brand" style="--mark-h:35px; --mark-op:1" data-astro-cid-tvrurpns> <img class="brand__mark" src="/Dragon-Studio/brand-mark.svg" alt="Dragon Studio" width="912" height="556" decoding="async" data-astro-cid-tvrurpns> <span class="brand__text" data-astro-cid-tvrurpns>Dragon Studio</span> </span>  </a> <div class="site-header__right" data-astro-cid-3ef6ksr2> <nav class="site-nav" aria-label="主导航" data-astro-cid-3ef6ksr2> <a href="/Dragon-Studio/#projects" class="site-nav__link is-active" data-astro-cid-3ef6ksr2> 项目 </a><a href="/Dragon-Studio/#studio" class="site-nav__link" data-astro-cid-3ef6ksr2> 工作室 </a><a href="/Dragon-Studio/#contact" class="site-nav__link" data-astro-cid-3ef6ksr2> 联系 </a> </nav> <div class="tools" data-astro-cid-3ef6ksr2> <a class="tool tool--lang" href="/Dragon-Studio/en/projects/tear-cipher/" hreflang="en" aria-label="Switch to English" title="Switch to English" data-astro-cid-3ef6ksr2> EN </a> <button type="button" class="tool tool--theme" data-theme-toggle data-label-light="切换到浅色" data-label-dark="切换到深色" aria-label="切换到浅色" title="切换到浅色" data-astro-cid-3ef6ksr2> <!-- 深色时显示太阳（点了变浅色），浅色时显示月亮 --> <svg class="i i-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-3ef6ksr2> <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6" data-astro-cid-3ef6ksr2></circle> <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" data-astro-cid-3ef6ksr2></path> </svg> <svg class="i i-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-3ef6ksr2> <path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.7 8.7 0 1 0 11 11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" data-astro-cid-3ef6ksr2></path> </svg> </button> <a href="mailto:rl.longdragon@gmail.com" class="btn site-nav__cta" data-astro-cid-3ef6ksr2>打个招呼</a> </div> </div> </div> </header>  <main id="main" data-astro-cid-5hce7sga>  <article class="project" data-astro-cid-chubzctd> <div class="wrap" data-astro-cid-chubzctd> <a href="/Dragon-Studio/#projects" class="back" data-reveal data-astro-cid-chubzctd> <span aria-hidden="true" data-astro-cid-chubzctd>←</span> 全部项目 </a> <header class="project__head" data-astro-cid-chubzctd> <p class="eyebrow" data-reveal data-astro-cid-chubzctd>已发布 — 2026</p> <h1 class="project__title" data-reveal data-astro-cid-chubzctd>Tear Cipher</h1> <p class="project__tagline" data-reveal data-astro-cid-chubzctd>一条印满乱码的纸带，对半撕开，下半截露出真正的字母。</p> <ul class="project__tags" data-reveal data-astro-cid-chubzctd> <li data-astro-cid-chubzctd>Web</li><li data-astro-cid-chubzctd>Canvas</li><li data-astro-cid-chubzctd>Generative</li> </ul> </header> <div class="project__hero" data-reveal data-astro-cid-chubzctd> <svg class="thumb__svg" viewBox="0 0 840 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tear Cipher placeholder thumbnail" data-astro-cid-fvkv5so3><defs data-astro-cid-fvkv5so3><linearGradient id="bg-tear-cipher-hero" x1="0" y1="0" x2="1" y2="1" data-astro-cid-fvkv5so3><stop offset="0%" stop-color="#0b161c" data-astro-cid-fvkv5so3></stop><stop offset="60%" stop-color="#091117" data-astro-cid-fvkv5so3></stop><stop offset="100%" stop-color="#060a0d" data-astro-cid-fvkv5so3></stop></linearGradient><radialGradient id="glow-tear-cipher-hero" data-astro-cid-fvkv5so3><stop offset="0%" stop-color="#2be0ff" stop-opacity="0.4" data-astro-cid-fvkv5so3></stop><stop offset="55%" stop-color="#2be0ff" stop-opacity="0.1" data-astro-cid-fvkv5so3></stop><stop offset="100%" stop-color="#2be0ff" stop-opacity="0" data-astro-cid-fvkv5so3></stop></radialGradient></defs><rect width="840" height="360" fill="url(#bg-tear-cipher-hero)" data-astro-cid-fvkv5so3></rect><circle cx="236.14363089267803" cy="208.72417251755263" r="320" fill="url(#glow-tear-cipher-hero)" data-astro-cid-fvkv5so3></circle><g stroke="#2be0ff" stroke-width="1" opacity="0.24" data-astro-cid-fvkv5so3><line x1="-432" y1="360" x2="0" y2="0" data-astro-cid-fvkv5so3></line><line x1="-368" y1="360" x2="64" y2="0" data-astro-cid-fvkv5so3></line><line x1="-304" y1="360" x2="128" y2="0" data-astro-cid-fvkv5so3></line><line x1="-240" y1="360" x2="192" y2="0" data-astro-cid-fvkv5so3></line><line x1="-176" y1="360" x2="256" y2="0" data-astro-cid-fvkv5so3></line><line x1="-112" y1="360" x2="320" y2="0" data-astro-cid-fvkv5so3></line><line x1="-48" y1="360" x2="384" y2="0" data-astro-cid-fvkv5so3></line><line x1="16" y1="360" x2="448" y2="0" data-astro-cid-fvkv5so3></line><line x1="80" y1="360" x2="512" y2="0" data-astro-cid-fvkv5so3></line><line x1="144" y1="360" x2="576" y2="0" data-astro-cid-fvkv5so3></line><line x1="208" y1="360" x2="640" y2="0" data-astro-cid-fvkv5so3></line><line x1="272" y1="360" x2="704" y2="0" data-astro-cid-fvkv5so3></line><line x1="336" y1="360" x2="768" y2="0" data-astro-cid-fvkv5so3></line><line x1="400" y1="360" x2="832" y2="0" data-astro-cid-fvkv5so3></line><line x1="464" y1="360" x2="896" y2="0" data-astro-cid-fvkv5so3></line><line x1="528" y1="360" x2="960" y2="0" data-astro-cid-fvkv5so3></line><line x1="592" y1="360" x2="1024" y2="0" data-astro-cid-fvkv5so3></line><line x1="656" y1="360" x2="1088" y2="0" data-astro-cid-fvkv5so3></line><line x1="720" y1="360" x2="1152" y2="0" data-astro-cid-fvkv5so3></line><line x1="784" y1="360" x2="1216" y2="0" data-astro-cid-fvkv5so3></line><line x1="848" y1="360" x2="1280" y2="0" data-astro-cid-fvkv5so3></line><line x1="912" y1="360" x2="1344" y2="0" data-astro-cid-fvkv5so3></line></g><g className="thumb__slate" data-astro-cid-fvkv5so3><line x1="44" y1="286" x2="104" y2="286" stroke="#2be0ff" stroke-width="1.4" opacity="0.6" data-astro-cid-fvkv5so3></line><text x="44" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" letter-spacing="5.5" fill="#2be0ff" opacity="0.62" data-astro-cid-fvkv5so3>TEAR CIPHER</text></g><g stroke="#2be0ff" stroke-width="1.4" opacity="0.5" data-astro-cid-fvkv5so3><path d="M18 12v12M12 18h12" data-astro-cid-fvkv5so3></path><path d="M822 12v12M816 18h12" data-astro-cid-fvkv5so3></path><path d="M18 348v-12M12 342h12" data-astro-cid-fvkv5so3></path><path d="M822 348v-12M816 342h12" data-astro-cid-fvkv5so3></path></g></svg> </div> <div class="project__layout" data-astro-cid-chubzctd> <aside class="project__aside" data-reveal data-astro-cid-chubzctd> <div class="meta" data-astro-cid-chubzctd> <span class="meta__label" data-astro-cid-chubzctd>年份</span> <span class="meta__value" data-astro-cid-chubzctd>2026</span> </div> <div class="meta" data-astro-cid-chubzctd> <span class="meta__label" data-astro-cid-chubzctd>状态</span> <span class="meta__value" data-astro-cid-chubzctd>已发布</span> </div> <div class="meta" data-astro-cid-chubzctd> <span class="meta__label" data-astro-cid-chubzctd>链接</span> <span class="meta__value meta__links" data-astro-cid-chubzctd> <a href="https://rockeyld.github.io/Tear-Cipher/" target="_blank" rel="noopener noreferrer" data-astro-cid-chubzctd> Live ↗
+</a><a href="https://github.com/RockeyLD/Tear-Cipher" target="_blank" rel="noopener noreferrer" data-astro-cid-chubzctd> Source ↗
+</a> </span> </div> </aside> <div class="project__body" data-astro-cid-chubzctd> <p class="project__summary" data-reveal data-astro-cid-chubzctd>Tear Cipher 是一个单文件网页工具：把想说的话变成一条看起来像乱码的纸带，撕开的瞬间才读出英文。字形可以自己手写画出来。</p> <div class="prose" data-reveal data-astro-cid-chubzctd> <h2 id="这是什么">这是什么</h2>
+<p>一条长条纸，上半截是看不懂的符号，下半截平静地写着英文。不撕开的时候，两截在接缝处严丝合缝地连成一个毫无意义的图案。</p>
+<p>它的用途是发暗号：把截图发出去，对方撕一下就知道内容。</p>
+<h2 id="字形是自己画的">字形是自己画的</h2>
+<p>26 个字母不是字体，是矢量笔画。工具里带一个手绘画板，一个字母一格，画完就能用。默认那套是手绘的。</p>
+<p>所以这个东西的天花板不在代码，在画得好不好看。</p>
+<h2 id="技术上值得说的">技术上值得说的</h2>
+<ul>
+<li><strong>单文件</strong>：CSS、JS、图标、素材全内联，没有构建步骤，双击就能跑。</li>
+<li><strong>三层 canvas</strong>：整张纸、上半截、下半截各一层。撕之前只显示整张，超过阈值才切成两半——不然接缝会留一条白线。</li>
+<li><strong>撕痕</strong>：撕裂路径是算出来的折线，两半用互补的裁切路径、互相错开 0.7px，看起来才像纸被撕断而不是切开。</li>
+<li><strong>导出</strong>：保存 PNG 走 2× 离屏重绘，不是放大截图；微信内置浏览器不让下载，就换成”长按图片保存”的提示层。</li>
+<li><strong>导出成品页</strong>：可以把一条纸带导出成独立的 HTML，发给别人打开就能撕。</li>
+</ul>
+<h2 id="还没做的">还没做的</h2>
+<ul>
+<li>更多字体风格的字形预设</li>
+<li>手绘画板的撤销栈目前只有一层</li>
+</ul> </div> </div> </div> <nav class="project__nav" aria-label="项目导航" data-astro-cid-chubzctd> <a href="/Dragon-Studio/projects/shrimps-alchemy" class="pnav" data-astro-cid-chubzctd> <span class="pnav__label" data-astro-cid-chubzctd>← 上一个</span> <span class="pnav__title" data-astro-cid-chubzctd>Shrimp&#39;s Alchemy Encyclopedia</span> </a> <a href="/Dragon-Studio/projects/shrimps-alchemy" class="pnav pnav--right" data-astro-cid-chubzctd> <span class="pnav__label" data-astro-cid-chubzctd>下一个 →</span> <span class="pnav__title" data-astro-cid-chubzctd>Shrimp&#39;s Alchemy Encyclopedia</span> </a> </nav> </div> </article>   </main> <footer class="site-footer" data-astro-cid-sz7xmlte> <div class="wrap" data-astro-cid-sz7xmlte> <hr class="rule" data-astro-cid-sz7xmlte> <div class="site-footer__grid" data-astro-cid-sz7xmlte> <div class="site-footer__brand" data-astro-cid-sz7xmlte> <span class="brand" style="--mark-h:30px; --mark-op:0.85" data-astro-cid-tvrurpns> <img class="brand__mark" src="/Dragon-Studio/brand-mark.svg" alt="Dragon Studio" width="912" height="556" decoding="async" data-astro-cid-tvrurpns> <span class="brand__text" data-astro-cid-tvrurpns>Dragon Studio</span> </span>  <p class="site-footer__tag" data-astro-cid-sz7xmlte>独立工作室 · 影像 / 互动 / 实验</p> </div> <div class="site-footer__col" data-astro-cid-sz7xmlte> <span class="site-footer__label" data-astro-cid-sz7xmlte>站内</span> <a href="/Dragon-Studio/#projects" data-astro-cid-sz7xmlte>项目</a> <a href="/Dragon-Studio/#studio" data-astro-cid-sz7xmlte>工作室</a> <a href="/Dragon-Studio/#contact" data-astro-cid-sz7xmlte>联系</a> </div> <div class="site-footer__col" data-astro-cid-sz7xmlte> <span class="site-footer__label" data-astro-cid-sz7xmlte>别处</span> <a href="https://github.com/RockeyLD" target="_blank" rel="noopener noreferrer" data-astro-cid-sz7xmlte> GitHub </a><a href="mailto:rl.longdragon@gmail.com" target="_blank" rel="noopener noreferrer" data-astro-cid-sz7xmlte> Email </a> </div> </div> <div class="site-footer__bottom" data-astro-cid-sz7xmlte> <span data-astro-cid-sz7xmlte>© 2026 Dragon Studio. 保留所有权利</span> <span data-astro-cid-sz7xmlte>Astro 构建，托管在 GitHub Pages。</span> </div> </div> </footer>  <script>
+      // ── 深浅色切换
+      (function () {
+        var root = document.documentElement;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var BTN = document.querySelector('[data-theme-toggle]');
+
+        function label(theme) {
+          var l = theme === 'dark' ? BTN.dataset.labelLight : BTN.dataset.labelDark;
+          BTN.setAttribute('aria-label', l);
+          BTN.setAttribute('title', l);
+          BTN.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+        }
+
+        function paint(theme) {
+          root.setAttribute('data-theme', theme);
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#070b0e' : '#f3f8fa');
+          if (BTN) label(theme);
+        }
+
+        paint(root.getAttribute('data-theme') || 'dark');
+
+        if (BTN) {
+          BTN.addEventListener('click', function () {
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            paint(next);
+            try {
+              localStorage.setItem('ds-theme', next);
+            } catch (e) {}
+          });
+        }
+      })();
+
+      // ── 滚动入场：首屏元素立刻显示，其余交给 IntersectionObserver
+      (function () {
+        var items = document.querySelectorAll('[data-reveal]');
+        if (!items.length) return;
+
+        if (!('IntersectionObserver' in window)) {
+          items.forEach(function (el) {
+            el.classList.add('is-in');
+          });
+          return;
+        }
+
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        items.forEach(function (el, i) {
+          var rect = el.getBoundingClientRect();
+          el.style.transitionDelay = Math.min(i * 60, 300) + 'ms';
+          if (rect.top < vh * 0.92 && rect.bottom > 0) {
+            el.classList.add('is-in');
+          } else {
+            io.observe(el);
+          }
+        });
+      })();
+    </script>  </body> </html>
