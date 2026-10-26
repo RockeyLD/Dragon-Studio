@@ -122,7 +122,7 @@ git add -A && git commit -m "update" && git push origin main
 
 - **认证**：Settings → Deploy keys 里那把 `Dragon Studio 本机`，对应本机 `~/.ssh/id_ed25519_dragon`，只对这个仓库有效，有写权限。
 - **必须走 SSH，不要用 HTTPS**：这台机器的代理把 `github.com` 的 HTTPS 挡死了（curl 返回 000），只有 `api.github.com` 通。别把 remote 改成 `https://`。
-- `gh-pages` 是早期用 API 直推的一份构建快照，现在没在用 —— 留着当备份，也可以删。
+- **现在只有 `main` 一条分支。** 早期那份 `gh-pages` 快照（在接上 Actions 之前用 API 直推的）已经删了 —— 构建产物只走 Actions，不落在任何分支上。
 
 **备用 —— workbuddy.host**：[https://dragon-studio.app.workbuddy.host/?sharecode=RGL5SIAZ6W](https://dragon-studio.app.workbuddy.host/?sharecode=RGL5SIAZ6W)
 

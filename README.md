@@ -122,7 +122,7 @@ git add -A && git commit -m "update" && git push origin main
 
 - **Auth**: the `Dragon Studio 本机` deploy key in Settings → Deploy keys maps to `~/.ssh/id_ed25519_dragon`. It is scoped to this repo and has write access.
 - **Use SSH, not HTTPS**: the proxy on this machine blocks `github.com` over HTTPS (curl returns 000); only `api.github.com` gets through. Do not switch the remote to an `https://` URL.
-- `gh-pages` is an early snapshot pushed through the API and is no longer used — kept as a backup, safe to delete.
+- **Only `main` exists.** An early `gh-pages` snapshot (pushed through the API before the Actions workflow was set up) has been deleted — builds come from Actions only, and no build output ever lands on a branch.
 
 **Secondary — workbuddy.host**: [https://dragon-studio.app.workbuddy.host/?sharecode=RGL5SIAZ6W](https://dragon-studio.app.workbuddy.host/?sharecode=RGL5SIAZ6W)
 
