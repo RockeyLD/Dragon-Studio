@@ -7,6 +7,7 @@ tagline: A paper strip covered in noise. Tear it in half and the real letters ap
 summary: Tear Cipher is a single-file web tool — it turns what you want to say into a strip that reads as noise, and only gives up the message when someone tears it. The letterforms are hand-drawn, by you if you want.
 tags: ['Web', 'Canvas', 'Generative']
 thumbnail:
+  image: /thumbnails/tear-cipher.jpg
   accent: '#2be0ff'
   pattern: diagonal
 links:

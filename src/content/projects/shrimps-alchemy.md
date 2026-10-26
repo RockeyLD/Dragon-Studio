@@ -7,6 +7,7 @@ tagline: 把一款合成游戏的全部配方摊成一张可以拖拽、缩放�
 summary: 一款合成类游戏的民间百科。所有元素和配方都是从游戏源码里实时解析出来的，不手抄一份数据——游戏更新，它跟着更新。
 tags: ['Web', 'Canvas', 'Data']
 thumbnail:
+  image: /thumbnails/shrimps-alchemy.jpg
   accent: '#4fc3f7'
   pattern: orbit
 links:

@@ -7,6 +7,7 @@ tagline: 一条印满乱码的纸带，对半撕开，下半截露出真正的�
 summary: Tear Cipher 是一个单文件网页工具：把想说的话变成一条看起来像乱码的纸带，撕开的瞬间才读出英文。字形可以自己手写画出来。
 tags: ['Web', 'Canvas', 'Generative']
 thumbnail:
+  image: /thumbnails/tear-cipher.jpg
   accent: '#2be0ff'
   pattern: diagonal
 links:
