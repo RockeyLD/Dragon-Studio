@@ -84,7 +84,7 @@ https://github.com/RockeyLD/Tear-Cipher
 - 状态：
 - 年份：2025
 - 标签：
-- 缩略图文件名：
+- 缩略图文件名：shrimps-alchemy.jpg（已放线上截图）
 - 简介：
 - 正文要点：
 - 链接：
@@ -97,7 +97,7 @@ https://github.com/RockeyLD/Tear-Cipher
 - 状态：
 - 年份：2026
 - 标签：
-- 缩略图文件名：
+- 缩略图文件名：tear-cipher.jpg（已放线上截图）
 - 简介：
 - 正文要点：
 - 链接：
