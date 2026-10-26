@@ -1,0 +1,246 @@
+---
+import { url as withBase } from '../lib/url';
+
+/**
+ * ProjectThumb —— 缩略图模板
+ * 有 image 就渲染图片；没有就按 accent + pattern 生成程序化 SVG。
+ * 同一张卡片每次生成的图案都一样（哈希驱动），不会随机跳。
+ *
+ * 两种画布：
+ *   card  → 4:3  (400×300)，带大字母水印
+ *   wide  → 21:9 (840×360)，详情页大图，水印换成一角的小字标记
+ */
+interface Props {
+  image?: string;
+  accent?: string;
+  pattern?: 'grid' | 'diagonal' | 'waves' | 'orbit' | 'bars';
+  mark?: string;
+  title: string;
+  uid: string;
+  /** 宽幅（详情页大图） */
+  wide?: boolean;
+}
+const {
+  image,
+  accent = '#2be0ff',
+  pattern = 'grid',
+  mark,
+  title,
+  uid,
+  wide = false,
+} = Astro.props;
+
+// 确定性哈希：同一个 title 永远得到同一组数字
+function hash(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+const seed = hash(title + uid);
+const rand = (n: number, salt = 0) => (((seed * (salt + 17)) % 997) / 997) * n;
+
+const W = wide ? 840 : 400;
+const H = wide ? 360 : 300;
+const watermark = (mark ?? title.trim().charAt(0) ?? 'D').toUpperCase();
+
+// ── 图案几何 ─────────────────────────────────────────────
+const gridStep = wide ? 40 : 33;
+const gridLinesX = Array.from(
+  { length: Math.ceil(W / gridStep) + 1 },
+  (_, i) => i * gridStep
+);
+const gridLinesY = Array.from(
+  { length: Math.ceil(H / gridStep) + 1 },
+  (_, i) => i * gridStep
+);
+
+const diagStep = wide ? 64 : 46;
+const diagCount = Math.ceil((W + H * 1.2) / diagStep) + 2;
+const diagLines = Array.from({ length: diagCount }, (_, i) => -H * 1.2 + i * diagStep);
+
+const wavePaths = Array.from({ length: wide ? 5 : 4 }, (_, i) => {
+  const y = H * 0.3 + i * (H * (wide ? 0.11 : 0.14)) + rand(12, i);
+  const amp = (wide ? 26 : 16) + rand(wide ? 34 : 26, i + 3);
+  const seg = W / 2;
+  return `M-20 ${y} C ${seg * 0.35} ${y - amp}, ${seg * 0.62} ${y + amp}, ${seg} ${y} S ${
+    W - seg * 0.3
+  } ${y - amp}, ${W + 20} ${y}`;
+});
+
+const orbits = Array.from({ length: 5 }, (_, i) => ({
+  rx: (wide ? 108 : 60) + i * (wide ? 74 : 42),
+  ry: (wide ? 60 : 40) + i * (wide ? 42 : 26),
+  rot: -22 + rand(10, i),
+  op: 0.5 - i * 0.07,
+}));
+
+const barCount = wide ? 34 : 26;
+const barStep = W / barCount;
+const bars = Array.from({ length: barCount }, (_, i) => {
+  const hh = 40 + rand(H * 0.72, i);
+  return { x: i * barStep + barStep * 0.22, w: barStep * 0.44, h: hh, y: H - hh - 18 };
+});
+
+const glowX = W * 0.24 + rand(W * 0.5, 5);
+const glowY = H * 0.25 + rand(H * 0.4, 9);
+const glowR = wide ? 320 : 185;
+---
+
+{
+  image ? (
+    <img
+      class="thumb__img"
+      src={withBase(image)}
+      alt={`${title} thumbnail`}
+      loading="lazy"
+      decoding="async"
+      width={W}
+      height={H}
+    />
+  ) : (
+    <svg
+      class="thumb__svg"
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label={`${title} placeholder thumbnail`}
+    >
+      <defs>
+        <linearGradient id={`bg-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0b161c" />
+          <stop offset="60%" stop-color="#091117" />
+          <stop offset="100%" stop-color="#060a0d" />
+        </linearGradient>
+        <radialGradient id={`glow-${uid}`}>
+          <stop offset="0%" stop-color={accent} stop-opacity="0.4" />
+          <stop offset="55%" stop-color={accent} stop-opacity="0.1" />
+          <stop offset="100%" stop-color={accent} stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <rect width={W} height={H} fill={`url(#bg-${uid})`} />
+      <circle cx={glowX} cy={glowY} r={glowR} fill={`url(#glow-${uid})`} />
+
+      <g stroke={accent} stroke-width="1" opacity={wide ? 0.24 : 0.3}>
+        {pattern === 'grid' && gridLinesX.map((x) => <line x1={x} y1="0" x2={x} y2={H} />)}
+        {pattern === 'grid' && gridLinesY.map((y) => <line x1="0" y1={y} x2={W} y2={y} />)}
+
+        {pattern === 'diagonal' &&
+          diagLines.map((x) => <line x1={x} y1={H} x2={x + H * 1.2} y2="0" />)}
+
+        {pattern === 'waves' && wavePaths.map((d) => <path d={d} fill="none" />)}
+
+        {pattern === 'orbit' &&
+          orbits.map((o) => (
+            <ellipse
+              cx={W / 2}
+              cy={H / 2}
+              rx={o.rx}
+              ry={o.ry}
+              transform={`rotate(${o.rot} ${W / 2} ${H / 2})`}
+              fill="none"
+              opacity={o.op * 2}
+            />
+          ))}
+        {pattern === 'orbit' && (
+          <>
+            <circle
+              cx={W / 2 + orbits[2].rx - 12}
+              cy={H / 2 - 30}
+              r="4"
+              fill={accent}
+              stroke="none"
+            />
+            <circle
+              cx={W / 2 - orbits[1].rx + 18}
+              cy={H / 2 + 22}
+              r="3"
+              fill={accent}
+              stroke="none"
+            />
+          </>
+        )}
+
+        {pattern === 'bars' &&
+          bars.map((b) => (
+            <rect
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height={b.h}
+              fill={accent}
+              stroke="none"
+              opacity="0.5"
+            />
+          ))}
+      </g>
+
+      {
+        wide ? (
+          /* 宽幅：左下角一行小字标记，像工作照的场记板 */
+          <g className="thumb__slate">
+            <line
+              x1="44"
+              y1={H - 74}
+              x2="104"
+              y2={H - 74}
+              stroke={accent}
+              stroke-width="1.4"
+              opacity="0.6"
+            />
+            <text
+              x="44"
+              y={H - 46}
+              font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+              font-size="15"
+              letter-spacing="5.5"
+              fill={accent}
+              opacity="0.62"
+            >
+              {title.toUpperCase()}
+            </text>
+          </g>
+        ) : (
+          /* 卡片：大字母水印 */
+          <text
+            x={W / 2}
+            y={H / 2 + 6}
+            text-anchor="middle"
+            dominant-baseline="middle"
+            font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif"
+            font-size="168"
+            font-weight="700"
+            fill="none"
+            stroke={accent}
+            stroke-width="1.2"
+            opacity="0.3"
+            letter-spacing="-8"
+          >
+            {watermark}
+          </text>
+        )
+      }
+
+      {/* 边角十字定位标记 */}
+      <g stroke={accent} stroke-width="1.4" opacity="0.5">
+        <path d="M18 12v12M12 18h12" />
+        <path d={`M${W - 18} 12v12M${W - 24} 18h12`} />
+        <path d={`M18 ${H - 12}v-12M12 ${H - 18}h12`} />
+        <path d={`M${W - 18} ${H - 12}v-12M${W - 24} ${H - 18}h12`} />
+      </g>
+    </svg>
+  )
+}
+
+<style>
+  .thumb__img,
+  .thumb__svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>

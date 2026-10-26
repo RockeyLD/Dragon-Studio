@@ -1,0 +1,165 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { BRAND, copy, type Lang } from '../data/site';
+import { altLangHref, url } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  current?: string;
+}
+
+const { lang, title, description, current = '/' } = Astro.props;
+const c = copy[lang];
+const desc = description || c.description;
+
+const pageTitle = title ? `${title} — ${BRAND.name}` : `${BRAND.name} — ${c.tagline}`;
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+const altHref = altLangHref(Astro.url.pathname, lang, other);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={c.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // 1) 尽早定主题，避免先闪一下白/黑
+      // 2) 只有 JS 活着才启用"先隐藏再入场"，否则脚本失效时整页空白
+      (function () {
+        var KEY = 'ds-theme';
+        var t = null;
+        try {
+          t = localStorage.getItem(KEY);
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.add('js-reveal');
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-CN" href={altLangHref(Astro.url.pathname, lang, 'zh')} />
+    <link rel="alternate" hreflang="en" href={altLangHref(Astro.url.pathname, lang, 'en')} />
+    <link rel="alternate" hreflang="x-default" href={url('/')} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta name="theme-color" content="#070b0e" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={BRAND.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={desc} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.a11y.skip}</a>
+    <Header lang={lang} current={current} altHref={altHref} altLang={other} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script is:inline>
+      // ── 深浅色切换
+      (function () {
+        var root = document.documentElement;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var BTN = document.querySelector('[data-theme-toggle]');
+
+        function label(theme) {
+          var l = theme === 'dark' ? BTN.dataset.labelLight : BTN.dataset.labelDark;
+          BTN.setAttribute('aria-label', l);
+          BTN.setAttribute('title', l);
+          BTN.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+        }
+
+        function paint(theme) {
+          root.setAttribute('data-theme', theme);
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#070b0e' : '#f3f8fa');
+          if (BTN) label(theme);
+        }
+
+        paint(root.getAttribute('data-theme') || 'dark');
+
+        if (BTN) {
+          BTN.addEventListener('click', function () {
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            paint(next);
+            try {
+              localStorage.setItem('ds-theme', next);
+            } catch (e) {}
+          });
+        }
+      })();
+
+      // ── 滚动入场：首屏元素立刻显示，其余交给 IntersectionObserver
+      (function () {
+        var items = document.querySelectorAll('[data-reveal]');
+        if (!items.length) return;
+
+        if (!('IntersectionObserver' in window)) {
+          items.forEach(function (el) {
+            el.classList.add('is-in');
+          });
+          return;
+        }
+
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        items.forEach(function (el, i) {
+          var rect = el.getBoundingClientRect();
+          el.style.transitionDelay = Math.min(i * 60, 300) + 'ms';
+          if (rect.top < vh * 0.92 && rect.bottom > 0) {
+            el.classList.add('is-in');
+          } else {
+            io.observe(el);
+          }
+        });
+      })();
+    </script>
+
+    <style>
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 8px;
+        padding: 8px 14px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-radius: 6px;
+        z-index: 100;
+        font-size: 13px;
+      }
+      .skip:focus {
+        left: 12px;
+      }
+    </style>
+  </body>
+</html>

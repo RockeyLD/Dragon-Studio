@@ -1,0 +1,122 @@
+---
+import Logo from './Logo.astro';
+import { BRAND, copy, type Lang } from '../data/site';
+import { localeUrl } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = copy[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <hr class="rule" />
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <Logo size={30} opacity={0.85} />
+        <p class="site-footer__tag">{c.tagline}</p>
+      </div>
+
+      <div class="site-footer__col">
+        <span class="site-footer__label">{c.footer.sitemap}</span>
+        <a href={localeUrl('/#projects', lang)}>{c.nav.projects}</a>
+        <a href={localeUrl('/#studio', lang)}>{c.nav.studio}</a>
+        <a href={localeUrl('/#contact', lang)}>{c.nav.contact}</a>
+      </div>
+
+      <div class="site-footer__col">
+        <span class="site-footer__label">{c.footer.elsewhere}</span>
+        {
+          BRAND.social.map((s) => (
+            <a href={s.href} target="_blank" rel="noopener noreferrer">
+              {s.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <span>© {year} {BRAND.name}. {c.footer.rights}</span>
+      <span>{c.footer.colophon}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-top: 8px;
+    padding-bottom: 40px;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 40px;
+    padding-block: 48px 40px;
+  }
+
+  .site-footer__tag {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 13.5px;
+    max-width: 34ch;
+    line-height: 1.7;
+  }
+
+  .site-footer__col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .site-footer__label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0.75;
+    margin-bottom: 4px;
+  }
+
+  .site-footer__col a {
+    font-size: 14px;
+    color: var(--text-soft);
+    width: fit-content;
+    transition: color 0.25s;
+  }
+
+  .site-footer__col a:hover {
+    color: var(--accent);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0.8;
+  }
+
+  @media (max-width: 760px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

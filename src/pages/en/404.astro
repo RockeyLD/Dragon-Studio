@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import { copy } from '../../data/site';
+import { url } from '../../lib/url';
+
+const c = copy.en;
+---
+
+<Base lang="en" title="404" description={c.notFound.text} current="/404">
+  <section class="nf">
+    <div class="wrap nf__inner">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="nf__code">404</h1>
+      <p class="nf__text">{c.notFound.text}</p>
+      <a href={url('/en/')} class="btn btn--solid">{c.notFound.back}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 62vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .nf__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .nf__code {
+    font-size: clamp(90px, 20vw, 220px);
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1.4px var(--stroke);
+  }
+
+  .nf__text {
+    color: var(--muted);
+    max-width: 42ch;
+    margin-bottom: 8px;
+  }
+</style>

@@ -1,0 +1,224 @@
+---
+import Logo from './Logo.astro';
+import { BRAND, copy, type Lang } from '../data/site';
+import { localeUrl } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+  current?: string;
+  altHref: string;
+  altLang: Lang;
+}
+
+const { lang, current = '/', altHref, altLang } = Astro.props;
+const c = copy[lang];
+
+const navItems = [
+  { key: 'projects', label: c.nav.projects, href: '/#projects' },
+  { key: 'studio', label: c.nav.studio, href: '/#studio' },
+  { key: 'contact', label: c.nav.contact, href: '/#contact' },
+];
+
+// 在首页时用纯 hash，避免多余的一次页面跳转
+const navHref = (href: string) =>
+  current === '/' && href.startsWith('/#') ? href.slice(1) : localeUrl(href, lang);
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a href={localeUrl('/', lang)} class="site-header__logo" aria-label="Dragon Studio">
+      <Logo size={35} />
+    </a>
+
+    <div class="site-header__right">
+      <nav class="site-nav" aria-label={c.a11y.primaryNav}>
+        {
+          navItems.map((item) => (
+            <a
+              href={navHref(item.href)}
+              class:list={['site-nav__link', { 'is-active': current === `/#${item.key}` }]}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="tools">
+        <a
+          class="tool tool--lang"
+          href={altHref}
+          hreflang={altLang}
+          aria-label={c.a11y.langSwitch}
+          title={c.a11y.langSwitch}
+        >
+          {c.a11y.langLabel}
+        </a>
+
+        <button
+          type="button"
+          class="tool tool--theme"
+          data-theme-toggle
+          data-label-light={c.a11y.toLight}
+          data-label-dark={c.a11y.toDark}
+          aria-label={c.a11y.toLight}
+          title={c.a11y.toLight}
+        >
+          <!-- 深色时显示太阳（点了变浅色），浅色时显示月亮 -->
+          <svg class="i i-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"></circle>
+            <path
+              d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"></path>
+          </svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.7 8.7 0 1 0 11 11Z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"></path>
+          </svg>
+        </button>
+
+        <a href={`mailto:${BRAND.email}`} class="btn site-nav__cta">{c.nav.cta}</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    background: color-mix(in srgb, var(--bg) 74%, transparent);
+    border-bottom: 1px solid var(--line-soft);
+    transition: background 0.35s var(--ease), border-color 0.35s var(--ease);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: 68px;
+  }
+
+  .site-header__right {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 22px);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2.2vw, 28px);
+  }
+
+  .site-nav__link {
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.25s;
+    padding-block: 4px;
+  }
+
+  .site-nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .site-nav__link:hover {
+    color: var(--text);
+  }
+
+  .site-nav__link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: clamp(8px, 1.2vw, 16px);
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    min-width: 30px;
+    padding-inline: 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--tint);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: color 0.25s, border-color 0.25s, background 0.25s,
+      transform 0.35s var(--ease);
+  }
+
+  .tool:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+    background: var(--tint-hover);
+    transform: translateY(-1px);
+  }
+
+  .tool--lang {
+    font-weight: 600;
+  }
+
+  .tool--theme .i {
+    width: 15px;
+    height: 15px;
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .tool--theme .i-sun,
+  :global(:root[data-theme='light']) .tool--theme .i-moon {
+    display: block;
+  }
+
+  .site-nav__cta {
+    padding: 7px 15px;
+    font-size: 10.5px;
+  }
+
+  @media (max-width: 720px) {
+    .site-nav {
+      display: none;
+    }
+    .tools {
+      border-left: 0;
+      padding-left: 0;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .site-nav__cta {
+      display: none;
+    }
+  }
+</style>

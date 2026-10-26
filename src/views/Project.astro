@@ -1,0 +1,358 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ProjectThumb from '../components/ProjectThumb.astro';
+import { copy, type Lang } from '../data/site';
+import { localeUrl } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+  entry: CollectionEntry<'projects'> | CollectionEntry<'projectsEn'>;
+}
+
+const { lang, entry } = Astro.props;
+const { data } = entry;
+const c = copy[lang];
+const { Content } = await render(entry as CollectionEntry<'projects'>);
+
+// 用同一语言下的全部项目算上一个 / 下一个，否则导航会跳到另一种语言去
+const collection = (lang === 'zh' ? 'projects' : 'projectsEn') as 'projects';
+const all = (await getCollection(collection, ({ data: d }) => !d.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const idx = all.findIndex((p) => p.data.slug === data.slug);
+const next = all[(idx + 1) % all.length];
+const prev = all[(idx - 1 + all.length) % all.length];
+
+const statusLabel = c.status[data.status];
+---
+
+<article class="project">
+  <div class="wrap">
+    <a href={localeUrl('/#projects', lang)} class="back" data-reveal>
+      <span aria-hidden="true">←</span> {c.project.back}
+    </a>
+
+    <header class="project__head">
+      <p class="eyebrow" data-reveal>{statusLabel} — {data.year}</p>
+      <h1 class="project__title" data-reveal>{data.title}</h1>
+      {data.tagline && <p class="project__tagline" data-reveal>{data.tagline}</p>}
+
+      <ul class="project__tags" data-reveal>
+        {data.tags.map((t) => <li>{t}</li>)}
+      </ul>
+    </header>
+
+    <div class="project__hero" data-reveal>
+      <ProjectThumb
+        image={data.thumbnail.image}
+        accent={data.thumbnail.accent}
+        pattern={data.thumbnail.pattern}
+        mark={data.thumbnail.mark}
+        title={data.title}
+        uid={`${data.slug}-hero`}
+        wide
+      />
+    </div>
+
+    <div class="project__layout">
+      <aside class="project__aside" data-reveal>
+        <div class="meta">
+          <span class="meta__label">{c.project.year}</span>
+          <span class="meta__value">{data.year || '—'}</span>
+        </div>
+        <div class="meta">
+          <span class="meta__label">{c.project.status}</span>
+          <span class="meta__value">{statusLabel}</span>
+        </div>
+        {
+          data.links.length > 0 && (
+            <div class="meta">
+              <span class="meta__label">{c.project.links}</span>
+              <span class="meta__value meta__links">
+                {data.links.map((l) => (
+                  <a href={l.href} target="_blank" rel="noopener noreferrer">
+                    {l.label} ↗
+                  </a>
+                ))}
+              </span>
+            </div>
+          )
+        }
+      </aside>
+
+      <div class="project__body">
+        {data.summary && <p class="project__summary" data-reveal>{data.summary}</p>}
+        <div class="prose" data-reveal>
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <nav class="project__nav" aria-label={c.a11y.projectNav}>
+      <a href={localeUrl(`/projects/${prev.data.slug}`, lang)} class="pnav">
+        <span class="pnav__label">← {c.project.previous}</span>
+        <span class="pnav__title">{prev.data.title}</span>
+      </a>
+      <a href={localeUrl(`/projects/${next.data.slug}`, lang)} class="pnav pnav--right">
+        <span class="pnav__label">{c.project.next} →</span>
+        <span class="pnav__title">{next.data.title}</span>
+      </a>
+    </nav>
+  </div>
+</article>
+
+<style>
+  .project {
+    padding-block: clamp(36px, 6vw, 64px) clamp(60px, 9vw, 110px);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.25s, gap 0.3s;
+  }
+
+  .back:hover {
+    color: var(--accent);
+    gap: 12px;
+  }
+
+  .project__head {
+    margin-top: clamp(28px, 4vw, 48px);
+    max-width: 56ch;
+  }
+
+  .project__title {
+    font-size: clamp(40px, 8vw, 88px);
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+
+  .project__tagline {
+    margin-top: 16px;
+    font-size: clamp(15px, 1.7vw, 18px);
+    color: var(--text-soft);
+    max-width: 58ch;
+  }
+
+  .project__tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 22px 0 0;
+    padding: 0;
+  }
+
+  .project__tags li {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 4px 8px;
+  }
+
+  .project__hero {
+    margin-top: clamp(30px, 4.5vw, 52px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 21 / 9;
+    background: var(--panel);
+  }
+
+  .project__hero :global(img),
+  .project__hero :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .project__layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
+    margin-top: clamp(38px, 6vw, 68px);
+    padding-top: clamp(30px, 4vw, 44px);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .project__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta__label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0.8;
+  }
+
+  .meta__value {
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .meta__links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta__links a {
+    color: var(--accent);
+    font-size: 13.5px;
+    width: fit-content;
+  }
+
+  .meta__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .project__body {
+    max-width: 66ch;
+  }
+
+  .project__summary {
+    font-size: clamp(16px, 1.7vw, 18.5px);
+    line-height: 1.75;
+    color: var(--text);
+    padding-bottom: 22px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .prose :global(h2) {
+    font-size: 20px;
+    margin: 34px 0 12px;
+    letter-spacing: -0.015em;
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prose :global(p) {
+    color: var(--text-soft);
+    line-height: 1.85;
+    margin: 0 0 14px;
+    font-size: 15px;
+  }
+
+  .prose :global(ul) {
+    margin: 0 0 16px;
+    padding-left: 18px;
+    color: var(--text-soft);
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 6px;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--accent);
+  }
+
+  .prose :global(a) {
+    color: var(--accent);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .prose :global(strong) {
+    color: var(--text);
+  }
+
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  .project__nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: clamp(48px, 7vw, 80px);
+    padding-top: 28px;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .pnav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.3s, background 0.3s, transform 0.4s var(--ease);
+  }
+
+  .pnav:hover {
+    border-color: var(--line-strong);
+    background: var(--tint);
+    transform: translateY(-2px);
+  }
+
+  .pnav--right {
+    text-align: right;
+  }
+
+  .pnav__label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pnav__title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  @media (max-width: 780px) {
+    .project__layout {
+      grid-template-columns: 1fr;
+    }
+    .project__aside {
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-bottom: 4px;
+    }
+    .project__hero {
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

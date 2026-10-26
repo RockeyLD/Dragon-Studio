@@ -1,0 +1,81 @@
+---
+/**
+ * 品牌标记 —— 图形取自 LDArt（工作室的正式 logo 矢量稿），
+ * 已裁掉多余画布并统一为品牌青。比例 1.64:1。
+ */
+import { url } from '../lib/url';
+
+interface Props {
+  /** 标记高度（px），宽度按 1.64:1 自动 */
+  size?: number;
+  /** 是否显示右侧文字 */
+  withText?: boolean;
+  /** 透明度，页脚等处用得更淡 */
+  opacity?: number;
+  class?: string;
+}
+
+const { size = 30, withText = true, opacity = 1, class: klass = '' } = Astro.props;
+---
+
+<span
+  class:list={['brand', klass]}
+  style={`--mark-h:${size}px; --mark-op:${opacity}`}
+>
+  <img
+    class="brand__mark"
+    src={url('/brand-mark.svg')}
+    alt="Dragon Studio"
+    width="912"
+    height="556"
+    decoding="async"
+  />
+  {withText && <span class="brand__text">Dragon Studio</span>}
+</span>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    line-height: 0;
+    color: inherit;
+  }
+
+  .brand__mark {
+    display: block;
+    height: var(--mark-h, 30px);
+    width: auto;
+    opacity: var(--mark-op, 1);
+    filter: var(--mark-tone, brightness(1)) drop-shadow(0 0 12px var(--mark-glow));
+    transition:
+      transform 0.5s var(--ease),
+      filter 0.45s var(--ease);
+  }
+
+  .brand:hover .brand__mark {
+    transform: translateY(-1px) scale(1.03);
+    filter: var(--mark-tone, brightness(1)) drop-shadow(0 0 18px var(--mark-glow-hover));
+  }
+
+  .brand__text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--text);
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  /* 手机上只留图形，省地方 */
+  @media (max-width: 560px) {
+    .brand {
+      gap: 0;
+    }
+    .brand__text {
+      display: none;
+    }
+  }
+</style>

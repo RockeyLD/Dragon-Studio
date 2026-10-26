@@ -1,0 +1,177 @@
+---
+/**
+ * 首页入场动画 —— 直接内嵌工作室自己的 Scratch 复刻 intro（public/intro.html）。
+ * 每个会话只播一次；prefers-reduced-motion 或已播过则完全不出现。
+ */
+import { url } from '../lib/url';
+import type { Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const skipLabel = lang === 'zh' ? '跳过' : 'Skip';
+---
+
+<div class="intro-overlay" id="intro-overlay" role="presentation">
+  <iframe
+    class="intro-overlay__frame"
+    src={url('/intro.html')}
+    title="Dragon Studio intro animation"
+    allow="autoplay"
+    scrolling="no"
+  ></iframe>
+
+  <button class="intro-overlay__skip" id="intro-skip" type="button">
+    {skipLabel} <span aria-hidden="true">→</span>
+  </button>
+</div>
+
+<noscript>
+  <style>
+    .intro-overlay {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<script is:inline>
+  (function () {
+    var el = document.getElementById('intro-overlay');
+    if (!el) return;
+
+    var KEY = 'ds:intro-seen';
+    var closing = false;
+
+    // 已经播过就立刻摘掉，不要让人每次刷新都等九秒
+    var seen = false;
+    try {
+      seen = sessionStorage.getItem(KEY) === '1';
+    } catch (e) {}
+    var reduce =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ?nointro 用来跳过（调试、截图、或者发给不想看动画的人）
+    var optedOut = /[?&]nointro\b/.test(location.search);
+
+    if (seen || reduce || optedOut) {
+      el.remove();
+      return;
+    }
+
+    document.documentElement.classList.add('intro-locked');
+
+    function close(instant) {
+      if (closing) return;
+      closing = true;
+      try {
+        sessionStorage.setItem(KEY, '1');
+      } catch (e) {}
+      document.documentElement.classList.remove('intro-locked');
+      window.removeEventListener('message', onMessage);
+      document.removeEventListener('keydown', onKey);
+
+      if (instant) {
+        el.remove();
+        return;
+      }
+      el.classList.add('is-closing');
+      setTimeout(function () {
+        if (el.parentNode) el.remove();
+      }, 760);
+    }
+
+    function onMessage(e) {
+      if (e.data && e.data.type === 'ds:intro-done') close(false);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close(false);
+    }
+
+    window.addEventListener('message', onMessage);
+    document.addEventListener('keydown', onKey);
+
+    var skip = document.getElementById('intro-skip');
+    if (skip) {
+      skip.addEventListener('click', function () {
+        close(false);
+      });
+    }
+
+    // 兜底：万一 postMessage 没到（比如滤镜自检挂住），别让人永远卡在遮罩里
+    setTimeout(function () {
+      if (!closing) close(true);
+    }, 22000);
+  })();
+</script>
+
+<style is:global>
+  html.intro-locked,
+  html.intro-locked body {
+    overflow: hidden;
+  }
+</style>
+
+<style>
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: radial-gradient(
+        900px 620px at 50% 46%,
+        rgba(43, 224, 255, 0.1),
+        transparent 70%
+      ),
+      #070b0e;
+    display: grid;
+    place-items: center;
+    opacity: 1;
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .intro-overlay.is-closing {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intro-overlay__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color-scheme: normal;
+  }
+
+  .intro-overlay__skip {
+    position: absolute;
+    right: clamp(16px, 3vw, 40px);
+    bottom: clamp(16px, 3vw, 40px);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(43, 224, 255, 0.3);
+    background: rgba(7, 11, 14, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--text-soft, #b9ccd5);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.25s, border-color 0.25s, background 0.25s, transform 0.4s;
+  }
+
+  .intro-overlay__skip:hover {
+    color: var(--accent, #2be0ff);
+    border-color: var(--accent, #2be0ff);
+    background: rgba(43, 224, 255, 0.1);
+    transform: translateY(-1px);
+  }
+</style>
