@@ -2,8 +2,8 @@
 
 Astro 静态站。
 
-- **线上地址（已发布）**：https://dragon-studio.app.workbuddy.host/?sharecode=RGL5SIAZ6W
-- 备选发布目标：GitHub Pages（`https://rockeyld.github.io/Dragon-Studio/`，需要先配好仓库与凭据）
+- **线上地址**：https://rockeyld.github.io/Dragon-Studio/ （GitHub Pages，推 main 自动发布）
+- 备用地址：https://dragon-studio.app.workbuddy.host/?sharecode=RGL5SIAZ6W
 - 本地预览：双击 `打开网站.command` → http://localhost:4321/Dragon-Studio/
 
 ---
@@ -179,30 +179,41 @@ thumbnail:
 
 ## 部署
 
-### 当前线上（已在用）
+### 主站：GitHub Pages（已接通）
 
-https://dragon-studio.app.workbuddy.host/?sharecode=RGL5SIAZ6W
+- 网址：**https://rockeyld.github.io/Dragon-Studio/**
+- 仓库：**https://github.com/RockeyLD/Dragon-Studio**
+- 构建：`.github/workflows/deploy.yml`，推 `main` 就自动跑，约 1 分钟上线
+- Pages 源：**Settings → Pages → Source = GitHub Actions**
 
-发布的是 `dist-deploy/`（根路径版，`base = /`）。要更新线上内容：
+**怎么发布改动**：双击 `发布到GitHub.command`（提交 + 推送），或者
 
 ```bash
 cd "/Users/s031010/Desktop/My Work/Dragon Studio"
+git add -A && git commit -m "update" && git push origin main
+```
+
+Actions 负责构建，本地不需要出包，也不需要 token。
+
+**认证方式**：仓库 **Settings → Deploy keys** 里那把 `Dragon Studio 本机`，
+对应本机 `~/.ssh/id_ed25519_dragon`。deploy key 只对这个仓库有效，写权限。
+
+> 为什么不用 HTTPS：这台机器的代理把 `github.com` 的 HTTPS 挡死了（curl 返回 000），
+> 只有 `api.github.com` 通。所以 git 一律走 SSH，别改成 https 地址。
+
+> `gh-pages` 分支是早期用 API 直推的一份构建快照，现在没在用。留着当备份，也可以删。
+
+### 备用：workbuddy.host
+
+https://dragon-studio.app.workbuddy.host/?sharecode=RGL5SIAZ6W
+
+发布的是 `dist-deploy/`（根路径版，`base = /`）。要更新：
+
+```bash
 DS_BASE=/ npm run build -- --outDir dist-deploy
 ```
 
-然后重新发布一次 `dist-deploy/` 目录。管理的入口在**设置—数据管理—应用**。
-
-### GitHub Pages（备选，还没接通）
-
-这台机器上没有 `gh`、没有 SSH key、也没有可用的 git 凭据，所以这一步需要你先准备授权。
-准备好之后只做一次：
-
-1. 在 GitHub 建仓库 `Dragon-Studio`（public）。
-2. 推送代码到 `main` 分支。
-3. 仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**。
-4. 等 Actions 跑完，访问 `https://rockeyld.github.io/Dragon-Studio/`。
-
-之后每次 `git push` 到 `main` 都会自动重新发布。
+然后重新发布一次 `dist-deploy/` 目录。管理入口在**设置—数据管理—应用**。
 
 **如果仓库名不是 `Dragon-Studio`**，改 `astro.config.mjs` 里的 `base`：
 
@@ -211,6 +222,12 @@ base: '/你的仓库名',
 ```
 
 如果部署在 `rockeyld.github.io` 这个用户主页仓库，`base` 写 `'/'`。
+
+### 本机构建的一个坑
+
+这台机器内存偏紧（实测空闲只有约 110MB），`astro build` 偶尔会被系统 SIGKILL 掉，
+表现是退出码 137、没有任何输出。遇到就重试，或者关掉点别的东西。线上构建跑在 GitHub 的机器上，
+不受这个影响 —— 所以「本地出包失败」不影响发布。
 
 ## 备注
 
