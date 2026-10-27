@@ -84,6 +84,10 @@ thumbnail:
 
 建议 1200×900（4:3）或 1400×800，jpg/webp，别超过 400KB。**删掉 `image` 这一行就会自动回落到程序化占位图**，不会出现空框。占位图是确定性生成的：同一个项目名永远得到同一张图案（`ProjectThumb.astro`），详情页另有宽屏变体。
 
+图片放进目录后，再导出三份 WebP：`<文件名>-480.webp`、`-960.webp`、`-1200.webp`。`ProjectThumb` 用 `<picture>` + `sizes` 选宽度 —— 手机下 480，retina 桌面上 1200。原 jpg 留作兜底，WebP 缺了也能跑，只是体积大。
+
+社交分享卡放 `public/og/`：`home.jpg` 是默认的 1200×630，再加一张 `<项目 slug>.jpg`，`src/lib/og.ts` 就会自动给那个项目页用。没有就退回 `home.jpg`。
+
 ### 6. Logo 与开场动画
 - `public/brand-mark.svg` 是品牌标记，由 `LDArt-half.svg` 处理而来：裁掉了原始 1350×1350 画布上的空白，填充统一成品牌青 `#2be0ff`。
 - `public/favicon.svg` 是同一份路径做出的 64px 应用图标 —— 取龙头特写，16px 下才认得出。

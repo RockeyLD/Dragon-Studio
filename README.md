@@ -84,6 +84,10 @@ thumbnail:
 
 Recommended 1200×900 (4:3) or 1400×800, jpg/webp, under 400KB. **Removing the `image` line falls back to the procedural placeholder** — no empty boxes. Placeholders are deterministic: the same project name always produces the same pattern (`ProjectThumb.astro`), including a wide variant for detail pages.
 
+Then export three WebP copies next to it — `<name>-480.webp`, `<name>-960.webp`, `<name>-1200.webp`. `ProjectThumb` wraps the `<img>` in a `<picture>` and picks the right width via `sizes`, so phones download the 480 and a retina desktop gets the 1200. The original jpg stays as the fallback; without the WebP files the page still works, just heavier.
+
+Social cards live in `public/og/`. `home.jpg` is the default 1200×630 card; add `<project-slug>.jpg` and `src/lib/og.ts` picks it up automatically for that project page. No card = falls back to `home.jpg`.
+
 ### 6. Logo & Intro Animation
 - `public/brand-mark.svg` is the brand mark, derived from `LDArt-half.svg`: the whitespace of the original 1350×1350 canvas was cropped and the fill unified to brand cyan `#2be0ff`.
 - `public/favicon.svg` is a 64px app icon built from the same path — a close-up of the dragon head so it survives at 16px.

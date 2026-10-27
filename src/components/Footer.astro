@@ -71,7 +71,7 @@ const year = new Date().getFullYear();
   .site-footer__col {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 2px;
   }
 
   .site-footer__label {
@@ -85,6 +85,9 @@ const year = new Date().getFullYear();
   }
 
   .site-footer__col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
     font-size: 14px;
     color: var(--text-soft);
     width: fit-content;
@@ -103,7 +106,7 @@ const year = new Date().getFullYear();
     padding-top: 22px;
     border-top: 1px solid var(--line-soft);
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 11px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--muted);

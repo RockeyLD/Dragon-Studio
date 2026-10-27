@@ -10,9 +10,11 @@ interface Props {
   title?: string;
   description?: string;
   current?: string;
+  /** 社交分享卡，相对路径（如 /og/tear-cipher.png），默认站点通用卡 */
+  ogImage?: string;
 }
 
-const { lang, title, description, current = '/' } = Astro.props;
+const { lang, title, description, current = '/', ogImage = '/og/home.jpg' } = Astro.props;
 const c = copy[lang];
 const desc = description || c.description;
 
@@ -20,6 +22,7 @@ const pageTitle = title ? `${title} — ${BRAND.name}` : `${BRAND.name} — ${c.
 const other: Lang = lang === 'zh' ? 'en' : 'zh';
 const altHref = altLangHref(Astro.url.pathname, lang, other);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImageUrl = new URL(url(ogImage), Astro.site).href;
 ---
 
 <!doctype html>
@@ -48,6 +51,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <link rel="alternate" hreflang="en" href={altLangHref(Astro.url.pathname, lang, 'en')} />
     <link rel="alternate" hreflang="x-default" href={url('/')} />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <meta name="theme-color" content="#070b0e" />
     <meta name="generator" content={Astro.generator} />
 
@@ -57,9 +61,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={pageTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImageUrl} />
   </head>
   <body>
     <a class="skip" href="#main">{c.a11y.skip}</a>

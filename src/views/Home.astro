@@ -58,6 +58,17 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
     <h2 class="sr-only">{c.projects.title}</h2>
 
     {
+      projects.length > 0 && (
+        <div class="projects__head" data-reveal>
+          <span class="projects__label">{c.projects.label}</span>
+          <span class="projects__count" aria-hidden="true">
+            {String(projects.length).padStart(2, '0')}
+          </span>
+        </div>
+      )
+    }
+
+    {
       projects.length > 0 ? (
         <div class="projects__grid">
           {projects.map((p) => (
@@ -139,7 +150,7 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
 
   .hero__line--alt {
     color: transparent;
-    -webkit-text-stroke: 1.2px var(--stroke);
+    -webkit-text-stroke: var(--stroke-w) var(--stroke);
     padding-left: clamp(28px, 9vw, 148px);
   }
 
@@ -165,7 +176,7 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
   }
 
   .intro__text {
-    max-width: 44ch;
+    max-width: 56ch;
     font-size: clamp(19px, 2.3vw, 27px);
     line-height: 1.62;
     letter-spacing: -0.015em;
@@ -174,6 +185,24 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
   }
 
   /* ── Projects ───────────────────────────────────────── */
+  .projects__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .projects__count {
+    opacity: 0.7;
+  }
   .projects {
     padding-bottom: clamp(52px, 8vw, 104px);
   }
@@ -202,7 +231,7 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
 
   .contact__em {
     color: transparent;
-    -webkit-text-stroke: 1.2px var(--stroke);
+    -webkit-text-stroke: var(--stroke-w) var(--stroke);
   }
 
   .contact__mail {
@@ -238,7 +267,10 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 999px;
-    padding: 7px 15px;
+    padding: 10px 17px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
     transition: color 0.3s, border-color 0.3s, background 0.3s;
   }
 

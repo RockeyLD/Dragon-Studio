@@ -20,8 +20,13 @@ const all = (await getCollection(collection, ({ data: d }) => !d.draft)).sort(
   (a, b) => a.data.order - b.data.order
 );
 const idx = all.findIndex((p) => p.data.slug === data.slug);
-const next = all[(idx + 1) % all.length];
-const prev = all[(idx - 1 + all.length) % all.length];
+// 项目少于 3 个时 prev / next 会绕到同一个条目 —— 那就只出一颗，别让人点回原页
+const next = all.length > 1 ? all[(idx + 1) % all.length] : undefined;
+const prev = all.length > 1 ? all[(idx - 1 + all.length) % all.length] : undefined;
+type Neighbour = { dir: 'prev' | 'next'; item: (typeof all)[number] };
+const navItems: Neighbour[] = [];
+if (next) navItems.push({ dir: 'next', item: next });
+if (prev && (!next || prev.data.slug !== next.data.slug)) navItems.unshift({ dir: 'prev', item: prev });
 
 const statusLabel = c.status[data.status];
 ---
@@ -87,16 +92,27 @@ const statusLabel = c.status[data.status];
       </div>
     </div>
 
-    <nav class="project__nav" aria-label={c.a11y.projectNav}>
-      <a href={localeUrl(`/projects/${prev.data.slug}`, lang)} class="pnav">
-        <span class="pnav__label">← {c.project.previous}</span>
-        <span class="pnav__title">{prev.data.title}</span>
-      </a>
-      <a href={localeUrl(`/projects/${next.data.slug}`, lang)} class="pnav pnav--right">
-        <span class="pnav__label">{c.project.next} →</span>
-        <span class="pnav__title">{next.data.title}</span>
-      </a>
-    </nav>
+    {
+      navItems.length > 0 && (
+        <nav
+          class="project__nav"
+          data-count={navItems.length}
+          aria-label={c.a11y.projectNav}
+        >
+          {navItems.map(({ dir, item }) => (
+            <a
+              href={localeUrl(`/projects/${item.data.slug}`, lang)}
+              class:list={['pnav', { 'pnav--right': dir === 'next' && navItems.length > 1 }]}
+            >
+              <span class="pnav__label">
+                {dir === 'prev' ? `← ${c.project.previous}` : `${c.project.next} →`}
+              </span>
+              <span class="pnav__title">{item.data.title}</span>
+            </a>
+          ))}
+        </nav>
+      )
+    }
   </div>
 </article>
 
@@ -108,6 +124,7 @@ const statusLabel = c.status[data.status];
   .back {
     display: inline-flex;
     align-items: center;
+    min-height: 36px;
     gap: 8px;
     font-family: var(--font-mono);
     font-size: 11px;
@@ -318,6 +335,11 @@ const statusLabel = c.status[data.status];
     margin-top: clamp(48px, 7vw, 80px);
     padding-top: 28px;
     border-top: 1px solid var(--line-soft);
+  }
+
+  /* 只剩一个邻居时只出一颗，别留半空的一栏 */
+  .project__nav[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pnav {

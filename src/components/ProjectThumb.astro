@@ -42,6 +42,14 @@ function hash(str: string): number {
 const seed = hash(title + uid);
 const rand = (n: number, salt = 0) => (((seed * (salt + 17)) % 997) / 997) * n;
 
+// 缩略图同名 WebP 多尺寸：public/thumbnails/<名字>-480|960|1200.webp
+// 缺图也不致命 —— <picture> 的 <img> 兜底还是原始 jpg
+const webpSrcset = image
+  ? [480, 960, 1200]
+      .map((w) => `${withBase(image.replace(/\.(jpe?g|png)$/i, '') + `-${w}`)}.webp ${w}w`)
+      .join(', ')
+  : '';
+
 const W = wide ? 840 : 400;
 const H = wide ? 360 : 300;
 const watermark = (mark ?? title.trim().charAt(0) ?? 'D').toUpperCase();
@@ -91,15 +99,22 @@ const glowR = wide ? 320 : 185;
 
 {
   image ? (
-    <img
-      class="thumb__img"
-      src={withBase(image)}
-      alt={`${title} thumbnail`}
-      loading="lazy"
-      decoding="async"
-      width={W}
-      height={H}
-    />
+    <picture class="thumb__pic">
+      <source
+        type="image/webp"
+        srcset={webpSrcset}
+        sizes={wide ? '(max-width: 1160px) 100vw, 1048px' : '(max-width: 900px) 100vw, 513px'}
+      />
+      <img
+        class="thumb__img"
+        src={withBase(image)}
+        alt={wide ? `${title} — screenshot` : ''}
+        loading="lazy"
+        decoding="async"
+        width={W}
+        height={H}
+      />
+    </picture>
   ) : (
     <svg
       class="thumb__svg"
@@ -236,6 +251,12 @@ const glowR = wide ? 320 : 185;
 }
 
 <style>
+  .thumb__pic {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   .thumb__img,
   .thumb__svg {
     width: 100%;

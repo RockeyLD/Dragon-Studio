@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Project from '../../views/Project.astro';
+import { ogImageFor } from '../../lib/og';
 
 export async function getStaticPaths() {
   const entries = await getCollection('projectsEn', ({ data }) => !data.draft);
@@ -19,6 +20,7 @@ const { entry } = Astro.props;
   title={entry.data.title}
   description={entry.data.summary}
   current="/#projects"
+  ogImage={ogImageFor(entry.data.slug)}
 >
   <Project lang="en" entry={entry} />
 </Base>

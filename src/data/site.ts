@@ -45,6 +45,7 @@ export const copy = {
     ],
 
     projects: {
+      label: '作品',
       title: '做过与在做的事',
       empty: '还没有公开的项目。',
     },
@@ -119,6 +120,7 @@ export const copy = {
     ],
 
     projects: {
+      label: 'Selected Work',
       title: 'Built and building',
       empty: 'No public projects yet.',
     },
