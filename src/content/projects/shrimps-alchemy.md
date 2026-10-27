@@ -11,9 +11,9 @@ thumbnail:
   accent: '#4fc3f7'
   pattern: orbit
 links:
-  - label: Live
+  - label: 在线预览
     href: 'https://rockeyld.github.io/Shrimp-s-Alchemy-Encyclopedia/'
-  - label: Source
+  - label: 源码
     href: 'https://github.com/RockeyLD/Shrimp-s-Alchemy-Encyclopedia'
 order: 2
 draft: false

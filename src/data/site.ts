@@ -56,9 +56,6 @@ export const copy = {
 
     project: {
       back: '全部项目',
-      year: '年份',
-      status: '状态',
-      links: '链接',
       previous: '上一个',
       next: '下一个',
       bodyFallback: '这个项目的详细说明还在写。',
@@ -133,9 +130,6 @@ export const copy = {
 
     project: {
       back: 'All projects',
-      year: 'Year',
-      status: 'Status',
-      links: 'Links',
       previous: 'Previous',
       next: 'Next',
       bodyFallback: 'The full write-up for this one is still being written.',

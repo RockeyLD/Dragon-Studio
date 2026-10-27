@@ -11,9 +11,9 @@ thumbnail:
   accent: '#2be0ff'
   pattern: diagonal
 links:
-  - label: Live
+  - label: 在线预览
     href: 'https://rockeyld.github.io/Tear-Cipher/'
-  - label: Source
+  - label: 源码
     href: 'https://github.com/RockeyLD/Tear-Cipher'
 featured: true
 order: 1

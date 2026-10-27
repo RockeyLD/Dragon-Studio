@@ -37,6 +37,32 @@ const statusLabel = c.status[data.status];
       <h1 class="project__title" data-reveal>{data.title}</h1>
       {data.tagline && <p class="project__tagline" data-reveal>{data.tagline}</p>}
 
+      {
+        data.links.length > 0 && (
+          <div class="project__links" data-reveal>
+            {data.links.map((l, i) => (
+              <a
+                class:list={['plink', { 'plink--primary': i === 0 }]}
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {l.label}
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M5.5 3h7.5v7.5M13 3 3.6 12.4"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            ))}
+          </div>
+        )
+      }
+
       <ul class="project__tags" data-reveal>
         {data.tags.map((t) => <li>{t}</li>)}
       </ul>
@@ -54,37 +80,10 @@ const statusLabel = c.status[data.status];
       />
     </div>
 
-    <div class="project__layout">
-      <aside class="project__aside" data-reveal>
-        <div class="meta">
-          <span class="meta__label">{c.project.year}</span>
-          <span class="meta__value">{data.year || '—'}</span>
-        </div>
-        <div class="meta">
-          <span class="meta__label">{c.project.status}</span>
-          <span class="meta__value">{statusLabel}</span>
-        </div>
-        {
-          data.links.length > 0 && (
-            <div class="meta">
-              <span class="meta__label">{c.project.links}</span>
-              <span class="meta__value meta__links">
-                {data.links.map((l) => (
-                  <a href={l.href} target="_blank" rel="noopener noreferrer">
-                    {l.label} ↗
-                  </a>
-                ))}
-              </span>
-            </div>
-          )
-        }
-      </aside>
-
-      <div class="project__body">
-        {data.summary && <p class="project__summary" data-reveal>{data.summary}</p>}
-        <div class="prose" data-reveal>
-          <Content />
-        </div>
+    <div class="project__body">
+      {data.summary && <p class="project__summary" data-reveal>{data.summary}</p>}
+      <div class="prose" data-reveal>
+        <Content />
       </div>
     </div>
 
@@ -141,6 +140,74 @@ const statusLabel = c.status[data.status];
     max-width: 58ch;
   }
 
+  /* 主链接（Live）和次链接排在标题下面，别藏在侧栏里 */
+  .project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: clamp(24px, 3vw, 32px);
+  }
+
+  .plink {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 15px 30px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--tint);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text);
+    transition: transform 0.4s var(--ease), background 0.3s, border-color 0.3s,
+      box-shadow 0.4s, color 0.3s;
+    will-change: transform;
+  }
+
+  .plink svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    transition: transform 0.4s var(--ease);
+  }
+
+  @media (max-width: 460px) {
+    .project__links {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .plink {
+      justify-content: center;
+    }
+  }
+
+  .plink:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: var(--tint-hover);
+    box-shadow: 0 14px 34px -18px var(--shadow);
+  }
+
+  .plink:hover svg {
+    transform: translate(1px, -1px);
+  }
+
+  .plink--primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+
+  .plink--primary:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+    filter: brightness(1.08);
+    box-shadow: 0 16px 38px -14px var(--shadow);
+  }
+
   .project__tags {
     list-style: none;
     display: flex;
@@ -177,63 +244,11 @@ const statusLabel = c.status[data.status];
     object-fit: cover;
   }
 
-  .project__layout {
-    display: grid;
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: clamp(28px, 5vw, 72px);
+  .project__body {
+    max-width: 66ch;
     margin-top: clamp(38px, 6vw, 68px);
     padding-top: clamp(30px, 4vw, 44px);
     border-top: 1px solid var(--line-soft);
-  }
-
-  .project__aside {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    position: sticky;
-    top: 96px;
-    align-self: start;
-  }
-
-  .meta {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .meta__label {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--muted);
-    opacity: 0.8;
-  }
-
-  .meta__value {
-    font-size: 14px;
-    color: var(--text-soft);
-  }
-
-  .meta__links {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .meta__links a {
-    color: var(--accent);
-    font-size: 13.5px;
-    width: fit-content;
-  }
-
-  .meta__links a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .project__body {
-    max-width: 66ch;
   }
 
   .project__summary {
@@ -341,16 +356,6 @@ const statusLabel = c.status[data.status];
   }
 
   @media (max-width: 780px) {
-    .project__layout {
-      grid-template-columns: 1fr;
-    }
-    .project__aside {
-      position: static;
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 24px;
-      padding-bottom: 4px;
-    }
     .project__hero {
       aspect-ratio: 16 / 10;
     }
