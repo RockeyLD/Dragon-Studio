@@ -22,7 +22,8 @@ The official website of Dragon Studio — an independent creative studio buildin
 - **`astro.config.mjs`**: holds `site` and `base` — these two lines are the only thing to change when the repo is renamed.
 - **`src/data/site.ts`**: every piece of UI copy. `BRAND` (name, email, social links) is language-independent; `copy.en` / `copy.zh` hold everything that changes per language. **Edit both blocks together**, otherwise the switched language shows stale text.
 - **`src/lib/url.ts`**: all internal links go through here. `url()` adds the base prefix, `localeUrl()` adds the language prefix, `altLangHref()` computes the counterpart page.
-- **`src/content.config.ts`**: the frontmatter schema for project cards.
+- **`src/content.config.ts`**: the frontmatter schema for project entries.
+- **`src/components/ProjectTile.astro`**: the home-page grid item. **Image plus the title only** — status, year, tags and the write-up live on the detail page. Keep it that way; the home page is a wall, not a directory.
 
 ### 2. Routes & Language
 English is the default language and lives at the root; Chinese lives under `/zh/`.
@@ -58,14 +59,14 @@ title: My Project
 slug: my-project          # must equal the filename; it is the URL
 year: '2026'
 status: in-development    # released | in-development | prototype | archived
-tagline: One line shown on the card.
+tagline: One line shown on the detail page.
 summary: The lead paragraph on the detail page.
 tags: ['3D', 'Game']
 thumbnail:
   image: /thumbnails/my-project.jpg   # optional
   accent: '#2be0ff'                   # used when there is no image
   pattern: waves                      # grid | diagonal | waves | orbit | bars
-featured: false            # true = wide card spanning two columns
+featured: false            # kept in the schema but no longer affects layout
 order: 6                   # lower sorts first
 draft: false               # true = hidden
 ---

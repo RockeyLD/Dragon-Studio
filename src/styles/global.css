@@ -260,6 +260,19 @@ p {
   background: linear-gradient(to right, transparent, var(--line-strong), transparent);
 }
 
+/* 视觉上藏起来，但读屏和 SEO 还能拿到 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ── 按钮 ─────────────────────────────────────────────── */
 
 .btn {

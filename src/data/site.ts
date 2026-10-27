@@ -35,25 +35,8 @@ export const copy = {
     },
 
     hero: {
-      eyebrow: `独立工作室 — ${BRAND.since} 年至今`,
       viewProjects: '看项目',
       getInTouch: '联系我',
-      stats: {
-        projects: '项目',
-        released: '已发布',
-        basedIn: '所在地',
-        status: '状态',
-        basedInValue: '地球',
-        statusValue: '接受委托',
-      },
-    },
-
-    marquee: ['实时影像', '3D 与动态', '交互', '网页', '短片', '工具'],
-
-    studio: {
-      eyebrow: '工作室',
-      titleLine1: '小团队，',
-      titleLine2: '做能记住的东西',
     },
 
     about: [
@@ -61,27 +44,14 @@ export const copy = {
       '我们相信小团队能做出有棱角的东西：不追求把所有人都说服，只追求让看到的人记住。每个项目都从一张草图开始，最后要么变成能玩的东西，要么变成一段能看的影像，要么变成一条写进日志的教训。',
     ],
 
-    services: [
-      { title: 'Real-time Visuals', desc: '实时光影、程序化动画与品牌开场影像。' },
-      { title: 'Interactive', desc: '网页交互、小游戏与可玩的实验。' },
-      { title: '3D & Motion', desc: '建模、材质、镜头语言与后期合成。' },
-      { title: 'Tooling', desc: '自己用的工具与流程，做完顺手开源。' },
-    ],
-
     projects: {
-      eyebrow: '项目',
       title: '做过与在做的事',
-      count: '件作品',
       empty: '还没有公开的项目。',
-      note: '更多实验与半成品散落在别处 —— ',
-      noteLink: '问我要',
     },
 
     contact: {
-      eyebrow: '联系',
       titleLine1: '有想法？',
       titleLine2: '写邮件。',
-      note: '合作、委托、或者只是想聊两句，都发邮件。',
     },
 
     project: {
@@ -142,25 +112,8 @@ export const copy = {
     },
 
     hero: {
-      eyebrow: `Independent Studio — Est. ${BRAND.since}`,
       viewProjects: 'View projects',
       getInTouch: 'Get in touch',
-      stats: {
-        projects: 'Projects',
-        released: 'Released',
-        basedIn: 'Based in',
-        status: 'Status',
-        basedInValue: 'Earth',
-        statusValue: 'Open for work',
-      },
-    },
-
-    marquee: ['Real-time', '3D & Motion', 'Interactive', 'Web', 'Short Film', 'Tooling'],
-
-    studio: {
-      eyebrow: 'The Studio',
-      titleLine1: 'Small team,',
-      titleLine2: 'things people remember',
     },
 
     about: [
@@ -168,27 +121,14 @@ export const copy = {
       'We believe small teams can make things with edges. We are not trying to convince everyone, only to make the people who look remember. Every project starts as a sketch and ends up either playable, watchable, or a lesson written into the log.',
     ],
 
-    services: [
-      { title: 'Real-time Visuals', desc: 'Real-time lighting, procedural animation, brand openers.' },
-      { title: 'Interactive', desc: 'Web interaction, small games, playable experiments.' },
-      { title: '3D & Motion', desc: 'Modeling, materials, camera language and compositing.' },
-      { title: 'Tooling', desc: 'In-house tools and pipelines, open-sourced when done.' },
-    ],
-
     projects: {
-      eyebrow: 'Projects',
       title: 'Built and building',
-      count: 'selected works',
       empty: 'No public projects yet.',
-      note: 'More experiments and half-finished things live elsewhere — ',
-      noteLink: 'ask me',
     },
 
     contact: {
-      eyebrow: 'Contact',
       titleLine1: 'Got an idea?',
       titleLine2: 'Send a mail.',
-      note: 'Collaboration, commissions, or just saying hi — email works.',
     },
 
     project: {

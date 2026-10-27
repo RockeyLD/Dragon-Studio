@@ -22,7 +22,8 @@ Dragon Studio 的官方网站 —— 一个做实时影像、交互体验和小�
 - **`astro.config.mjs`**：`site` 和 `base` 在这里；换仓库名只改这两行。
 - **`src/data/site.ts`**：全站文案。`BRAND`（名字、邮箱、社交链接）跟语言无关；`copy.en` / `copy.zh` 放所有会随语言变的文字。**两块要一起改**，否则切过去会看到没翻的旧内容。
 - **`src/lib/url.ts`**：站内链接统一走这里。`url()` 补 base 前缀，`localeUrl()` 再加语言前缀，`altLangHref()` 算当前页对应的另一语言地址。
-- **`src/content.config.ts`**：项目卡片的 frontmatter 字段定义（schema）。
+- **`src/content.config.ts`**：项目条目的 frontmatter 字段定义（schema）。
+- **`src/components/ProjectTile.astro`**：首页项目格。**只有图 + 标题** —— 状态、年份、标签、正文全在详情页。别往上加信息，首页是作品墙，不是目录。
 
 ### 2. 路由与语言
 英文是默认语言，挂在根路径；中文在 `/zh/` 下面。
@@ -58,14 +59,14 @@ title: My Project
 slug: my-project          # 必须和文件名一致，就是 URL
 year: '2026'
 status: in-development    # released | in-development | prototype | archived
-tagline: 一句话介绍，卡片上显示。
+tagline: 一句话介绍，详情页顶部显示。
 summary: 详情页开头的一段话。
 tags: ['3D', 'Game']
 thumbnail:
   image: /thumbnails/my-project.jpg   # 有图才写
   accent: '#2be0ff'                   # 没图时的主色
   pattern: waves                      # grid | diagonal | waves | orbit | bars
-featured: false            # true = 首页占两列的大卡
+featured: false            # 字段还在，但已经不影响布局
 order: 6                   # 数字小的排前面
 draft: false               # true = 不显示
 ---
