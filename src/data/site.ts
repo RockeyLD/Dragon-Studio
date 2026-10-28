@@ -48,6 +48,8 @@ export const copy = {
       label: '作品',
       title: '做过与在做的事',
       empty: '还没有公开的项目。',
+      filterAll: '全部',
+      filterLabel: '按标签筛选作品',
     },
 
     contact: {
@@ -123,6 +125,8 @@ export const copy = {
       label: 'Selected Work',
       title: 'Built and building',
       empty: 'No public projects yet.',
+      filterAll: 'All',
+      filterLabel: 'Filter projects by tag',
     },
 
     contact: {

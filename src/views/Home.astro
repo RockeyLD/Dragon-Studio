@@ -15,6 +15,17 @@ const c = copy[lang];
 const collection = lang === 'zh' ? 'projects' : 'projectsEn';
 const all = await getCollection(collection as 'projects', ({ data }) => !data.draft);
 const projects = all.sort((a, b) => a.data.order - b.data.order);
+
+// 筛选标签：按出现次数排，次数相同按第一次出现的顺序。
+// 语言标签（中文 / 英文）通常每个项目都有，会自然排到最前面。
+const tagCount = new Map<string, number>();
+for (const p of projects) {
+  for (const t of p.data.tags) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
+}
+const firstSeen = [...tagCount.keys()];
+const tags = [...firstSeen].sort(
+  (a, b) => tagCount.get(b)! - tagCount.get(a)! || firstSeen.indexOf(a) - firstSeen.indexOf(b)
+);
 ---
 
 <IntroOverlay lang={lang} />
@@ -69,6 +80,21 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
     }
 
     {
+      tags.length > 1 && (
+        <div class="pfilter-bar" role="group" aria-label={c.projects.filterLabel} data-reveal>
+          <button type="button" class="pfilter is-on" data-tag="*" aria-pressed="true">
+            {c.projects.filterAll}
+          </button>
+          {tags.map((t) => (
+            <button type="button" class="pfilter" data-tag={t} aria-pressed="false">
+              {t}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
       projects.length > 0 ? (
         <div class="projects__grid">
           {projects.map((p) => (
@@ -81,6 +107,44 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
     }
   </div>
 </section>
+
+<script is:inline>
+  // 作品墙标签筛选：纯前端，按钮是真实的 button，键盘可用。
+  (function () {
+    var bar = document.querySelector('.pfilter-bar');
+    var grid = document.querySelector('.projects__grid');
+    if (!bar || !grid) return;
+
+    var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
+    var buttons = Array.prototype.slice.call(bar.querySelectorAll('.pfilter'));
+    var countEl = document.querySelector('.projects__count');
+
+    function apply(tag) {
+      var shown = 0;
+      tiles.forEach(function (tile) {
+        var list = (tile.getAttribute('data-tags') || '').split('|');
+        var show = tag === '*' || list.indexOf(tag) !== -1;
+        tile.hidden = !show;
+        if (show) shown++;
+      });
+      buttons.forEach(function (b) {
+        var on = b.getAttribute('data-tag') === tag;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (countEl) countEl.textContent = (shown < 10 ? '0' : '') + shown;
+    }
+
+    bar.addEventListener('click', function (e) {
+      var btn = e.target.closest('.pfilter');
+      if (!btn) return;
+      var tag = btn.getAttribute('data-tag');
+      // 再点一次已选中的标签 = 取消筛选
+      if (tag !== '*' && btn.classList.contains('is-on')) tag = '*';
+      apply(tag);
+    });
+  })();
+</script>
 
 <!-- ── Contact ──────────────────────────────────────── -->
 <section class="contact" id="contact">
@@ -202,6 +266,50 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
 
   .projects__count {
     opacity: 0.7;
+  }
+
+  /* ── 标签筛选 ───────────────────────────────────────── */
+  .pfilter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+  }
+
+  .pfilter {
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 14px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: color 0.25s, border-color 0.25s, background 0.25s;
+  }
+
+  .pfilter:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+    background: var(--tint);
+  }
+
+  .pfilter.is-on {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* tile 自带 display:block，[hidden] 压不住，得显式关掉 */
+  .projects__grid :global(.tile[hidden]) {
+    display: none;
   }
   .projects {
     padding-bottom: clamp(52px, 8vw, 104px);

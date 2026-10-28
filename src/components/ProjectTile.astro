@@ -15,6 +15,7 @@ interface Props {
     title: string;
     slug: string;
     year: string;
+    tags: string[];
     thumbnail: {
       image?: string;
       accent: string;
@@ -27,7 +28,12 @@ interface Props {
 const { project, lang } = Astro.props;
 ---
 
-<a class="tile" href={localeUrl(`/projects/${project.slug}`, lang)} data-reveal>
+<a
+  class="tile"
+  href={localeUrl(`/projects/${project.slug}`, lang)}
+  data-tags={project.tags.join('|')}
+  data-reveal
+>
   <div class="tile__frame">
     <ProjectThumb
       image={project.thumbnail.image}

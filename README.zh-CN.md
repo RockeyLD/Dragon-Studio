@@ -74,6 +74,8 @@ draft: false               # true = 不显示
 
 然后在 `src/content/projects-en/my-project.md` 建同名文件，`slug` 写成一样的，正文放英文。
 
+**`tags` 同时就是首页的筛选条。** 每个不同的 tag 都会变成作品墙上方的一颗按钮，按用到它的项目数排序。每个项目都留一个语言 tag（中文库里写 `中文` / `英文`，英文库里写 `Chinese` / `English`）——那是访客真正会用的那一维。筛选是纯前端的（`Home.astro`，每张卡片带 `data-tags`），不额外生成静态路由。
+
 ### 5. 缩略图
 把图片丢进 `public/thumbnails/`，frontmatter 里写：
 

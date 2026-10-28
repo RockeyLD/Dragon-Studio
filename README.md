@@ -74,6 +74,8 @@ Body copy in Markdown.
 
 Then create `src/content/projects-en/my-project.md` with the same `slug` and the English text.
 
+**`tags` doubles as the homepage filter bar.** Every distinct tag becomes a chip above the project wall, ordered by how many projects carry it. Keep a language tag (`Chinese` / `English` here, `中文` / `英文` in the Chinese collection) on every project — it is the facet visitors actually use. Filtering is client-side (`Home.astro`, `data-tags` on each tile); no build-time routes are generated.
+
 ### 5. Thumbnails
 Drop the image in `public/thumbnails/` and reference it from the frontmatter:
 
