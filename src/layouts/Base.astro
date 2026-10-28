@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ConsoleEgg from '../components/ConsoleEgg.astro';
+import DragonRampage from '../components/DragonRampage.astro';
 import { BRAND, copy, type Lang } from '../data/site';
 import { altLangHref, url } from '../lib/url';
 
@@ -77,6 +79,10 @@ const ogImageUrl = new URL(url(ogImage), Astro.site).href;
       <slot />
     </main>
     <Footer lang={lang} />
+
+    <!-- 彩蛋：控制台留言 + 龙（键盘敲 dragon / 按 C） -->
+    <ConsoleEgg lang={lang} />
+    <DragonRampage lang={lang} />
 
     <script is:inline>
       // ── 深浅色切换

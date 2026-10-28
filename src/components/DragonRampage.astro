@@ -1,0 +1,655 @@
+---
+/**
+ * 彩蛋二：龙。
+ *
+ * 触发方式（全部是键盘，页面上没有任何暗示）：
+ *   1. 在任意位置键入 `dragon` —— 龙从右边飞进来喷火，页面被烧黑，右上角 × 关掉
+ *   2. 按 `C` —— 换一套龙爪光标，再按一次换回来
+ *   3. 地址栏加 `?dragon` —— 直接放龙（调试 / 演示用，不写进控制台线索）
+ *
+ * 用的是 LDArt-full.svg 那条完整的龙（public/dragon-full.svg，已上色），
+ * 不是页头那个 1.64:1 的 logo。嘴在图形最左端（x=124.4，唇缝 126 / 纵向 700），
+ * 相对 public/dragon-full.svg 的 1116×427 视框是 0.54% / 55.3%，
+ * 见下面 `MOUTH_X` / `MOUTH_Y`。
+ *
+ * 原生 JS + canvas，没有依赖。prefers-reduced-motion 下关掉抖动和大部分火星。
+ */
+import { url } from '../lib/url';
+import type { Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  zh: {
+    close: '关掉',
+    clawOn: '龙爪光标：开',
+    clawOff: '龙爪光标：关',
+    caption: '……它把首页烧了。这个锅我不背。',
+  },
+  en: {
+    close: 'Close',
+    clawOn: 'Dragon claw cursor: on',
+    clawOff: 'Dragon claw cursor: off',
+    caption: '…and that is how the homepage burned down.',
+  },
+}[lang];
+---
+
+<div class="rage" id="rage" hidden aria-hidden="true">
+  <div class="rage__soot"></div>
+  <canvas class="rage__fire" id="rage-fire"></canvas>
+
+  <div class="rage__dragon" id="rage-dragon">
+    <img
+      src={url('/dragon-full.svg')}
+      alt=""
+      width="1116"
+      height="427"
+      draggable="false"
+      id="rage-img"
+    />
+  </div>
+
+  <button class="rage__close" id="rage-close" type="button" aria-label={t.close}>
+    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M4.5 4.5 L15.5 15.5 M15.5 4.5 L4.5 15.5"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <p class="rage__caption" id="rage-caption">{t.caption}</p>
+</div>
+
+<div class="toast" id="claw-toast" role="status" aria-live="polite"></div>
+
+<style>
+  /* ── 被烧黑的页面 ───────────────────────────────── */
+  :global(html.is-burning header),
+  :global(html.is-burning main),
+  :global(html.is-burning footer) {
+    filter: sepia(0.66) saturate(1.9) contrast(1.14) brightness(0.42) hue-rotate(-12deg);
+    transition: filter 1.2s ease;
+  }
+
+  :global(html.is-burning) {
+    animation: rage-jitter 260ms steps(2, end) 3;
+  }
+
+  @keyframes rage-jitter {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(-1px, 1px); }
+    100% { transform: translate(1px, -1px); }
+  }
+
+  /* ── 浮层 ──────────────────────────────────────── */
+  .rage {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .rage[hidden] {
+    display: none;
+  }
+
+  .rage__soot {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background:
+      radial-gradient(72% 58% at 34% 55%, rgba(255, 132, 34, 0.2), transparent 66%),
+      radial-gradient(96% 90% at 0% 52%, rgba(8, 5, 3, 0.92), transparent 68%),
+      linear-gradient(96deg, rgba(6, 3, 2, 0.9) 6%, rgba(6, 3, 2, 0.52) 42%, transparent 76%);
+    transition: opacity 1.2s ease;
+  }
+
+  .rage.is-hot .rage__soot {
+    opacity: 1;
+  }
+
+  .rage__fire {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: screen;
+  }
+
+  /* ── 龙 ────────────────────────────────────────── */
+  .rage__dragon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 760px;
+    transform-origin: 7% 58%; /* 以头部为轴心转，尾巴甩得好看 */
+    will-change: transform;
+    transition:
+      transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.5s ease;
+    filter: drop-shadow(0 22px 66px rgba(255, 96, 22, 0.2));
+  }
+
+  .rage.is-hot .rage__dragon {
+    filter: drop-shadow(0 22px 70px rgba(255, 96, 22, 0.42));
+  }
+
+  .rage__dragon img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* ── × 与说明 ──────────────────────────────────── */
+  .rage__close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    color: #0a1116;
+    background: #2be0ff;
+    border: none;
+    cursor: pointer;
+    pointer-events: auto;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease;
+    box-shadow: 0 6px 24px rgba(43, 224, 255, 0.35);
+  }
+
+  .rage.is-hot .rage__close {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .rage__close:hover {
+    background: #7ff0ff;
+  }
+
+  .rage__close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .rage__caption {
+    position: absolute;
+    right: 22px;
+    bottom: 26px;
+    margin: 0;
+    max-width: 34ch;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-align: right;
+    color: rgba(255, 226, 208, 0.62);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+    opacity: 0;
+    transition: opacity 0.5s ease 0.4s;
+  }
+
+  .rage.is-hot .rage__caption {
+    opacity: 1;
+  }
+
+  /* ── 光标提示条 ─────────────────────────────────── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 9100;
+    transform: translate(-50%, 12px);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: #0a1116;
+    background: #2be0ff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .toast.is-on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ── 龙爪光标 ───────────────────────────────────── */
+  :global(html.is-claw),
+  :global(html.is-claw *) {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g fill='%232be0ff' stroke='%230a1116' stroke-width='1.7' stroke-linejoin='round'><path d='M5 2.5 L9.4 12.2 L9.9 4.6 Z'/><path d='M12.2 1.8 L13.9 11.6 L16 4.2 Z'/><path d='M19 3.6 L17.6 12.4 L22 6.4 Z'/><path d='M9.2 12.5 C13 10.5 17.4 11 20.4 14.2 C23.6 17.6 22.8 22.6 19.2 25.2 C15.4 27.9 10 26.6 8.2 22.4 C6.6 18.6 6.6 14.4 9.2 12.5 Z'/></g></svg>") 9 4, auto !important;
+  }
+
+  @media (max-width: 700px) {
+    .rage__caption {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.is-burning) {
+      animation: none;
+    }
+    .rage__dragon {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ toastOn: t.clawOn, toastOff: t.clawOff }}>
+  (function () {
+    var rage = document.getElementById('rage');
+    var dragon = document.getElementById('rage-dragon');
+    var img = document.getElementById('rage-img');
+    var canvas = document.getElementById('rage-fire');
+    var closeBtn = document.getElementById('rage-close');
+    var toast = document.getElementById('claw-toast');
+    if (!rage || !img || !canvas) return;
+
+    var ctx = canvas.getContext('2d');
+    var reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ── 在这张图里的位置（相对宽/高的比例）────────────────
+    var MOUTH_X = 0.0054;
+    var MOUTH_Y = 0.553;
+    var RATIO = 427 / 1116; // 高 / 宽
+
+    var buffer = '';
+    var busy = false;
+    var timers = [];
+
+    function isTyping(el) {
+      if (!el) return false;
+      var tag = (el.tagName || '').toLowerCase();
+      return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isTyping(e.target)) return;
+
+      if (e.key === 'c' || e.key === 'C') {
+        var on = document.documentElement.classList.toggle('is-claw');
+        try {
+          localStorage.setItem('ds:claw', on ? '1' : '0');
+        } catch (err) {}
+        showToast(on ? toastOn : toastOff);
+        return;
+      }
+
+      if (e.key === 'Escape' && !rage.hidden) {
+        closeRage();
+        return;
+      }
+
+      if (e.key.length !== 1) return;
+      buffer = (buffer + e.key.toLowerCase()).slice(-12);
+      if (buffer.endsWith('dragon') && !busy) startRage();
+    });
+
+    try {
+      if (localStorage.getItem('ds:claw') === '1') {
+        document.documentElement.classList.add('is-claw');
+      }
+    } catch (err) {}
+
+    var toastTimer;
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('is-on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('is-on');
+      }, 1600);
+    }
+
+    // ── 画布 ────────────────────────────────────────
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0;
+    var H = 0;
+
+    function sizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // ── 龙的位置 ────────────────────────────────────
+    var geo = { w: 0, h: 0, mouthX: 0, mouthY: 0 };
+
+    function layout() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      var w, mouthX;
+      if (W < 700) {
+        // 窄屏：龙几乎占满宽度，尾巴甩出屏幕外
+        w = W * 0.86;
+        mouthX = W * 0.6;
+      } else {
+        // 桌面：头在 58% 处，尾巴尖刚好探出右边缘，左边整片留给火
+        w = Math.min(W * 0.48, 640);
+        mouthX = W * 0.58;
+      }
+      var h = w * RATIO;
+      var mouthY = H * 0.53;
+      geo = { w: w, h: h, mouthX: mouthX, mouthY: mouthY };
+      dragon.style.width = w + 'px';
+      dragon.style.top = mouthY - h * MOUTH_Y + 'px';
+      dragon.style.left = '0';
+    }
+
+    // translate 到「嘴对齐 geo.mouthX」时的 x
+    function baseX() {
+      return geo.mouthX - geo.w * MOUTH_X;
+    }
+
+    function place(dx, dy, rot, scale) {
+      dragon.style.transform =
+        'translate3d(' +
+        (baseX() + dx) +
+        'px,' +
+        dy +
+        'px,0) rotate(' +
+        rot +
+        'deg) scale(' +
+        (scale || 1) +
+        ')';
+    }
+
+    // 初始：整条龙在屏幕右边外面
+    function placeOffscreen() {
+      place(W * 1.15, -geo.h * 0.1, 9, 1);
+    }
+
+    // ── 粒子 ────────────────────────────────────────
+    var parts = [];
+    var raf = 0;
+    var emittingUntil = 0;
+    var lastSpawn = 0;
+
+    function mouthPoint() {
+      var r = img.getBoundingClientRect();
+      return {
+        x: r.left + r.width * MOUTH_X,
+        y: r.top + r.height * MOUTH_Y,
+      };
+    }
+
+    function flameColor(k) {
+      // k: 0 出生 → 1 消亡。白黄 → 橙 → 红 → 暗红
+      var r, g, b;
+      if (k < 0.22) {
+        var u = k / 0.22;
+        r = 255;
+        g = 250 - 40 * u;
+        b = 205 - 145 * u;
+      } else if (k < 0.55) {
+        var v = (k - 0.22) / 0.33;
+        r = 255;
+        g = 210 - 110 * v;
+        b = 60 - 42 * v;
+      } else {
+        var w2 = (k - 0.55) / 0.45;
+        r = 255 - 60 * w2;
+        g = 100 - 92 * w2;
+        b = 18 - 16 * w2;
+      }
+      return [r | 0, g | 0, b | 0];
+    }
+
+    function spawn(now) {
+      var m = mouthPoint();
+      var step = reduced ? 3 : 1;
+      if ((now - lastSpawn) < 16 * step) return;
+      lastSpawn = now;
+
+      var flames = reduced ? 5 : 13;
+      var i, ang, speed;
+
+      for (i = 0; i < flames; i++) {
+        // 朝左偏下一点点（图的嘴是往左下开的）
+        ang = Math.PI + 0.09 + (Math.random() - 0.5) * 0.5;
+        speed = 7 + Math.random() * 13;
+        parts.push({
+          t: 'f',
+          x: m.x + (Math.random() - 0.5) * 14,
+          y: m.y + (Math.random() - 0.5) * 10,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed * 0.55,
+          life: 0,
+          max: 26 + Math.random() * 26,
+          size: 9 + Math.random() * 17,
+          seed: Math.random() * 6.28,
+        });
+      }
+
+      if (!reduced && Math.random() < 0.7) {
+        for (i = 0; i < 2; i++) {
+          ang = Math.PI + (Math.random() - 0.5) * 0.9;
+          speed = 9 + Math.random() * 16;
+          parts.push({
+            t: 'e',
+            x: m.x,
+            y: m.y,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed * 0.5,
+            life: 0,
+            max: 55 + Math.random() * 55,
+            size: 0.9 + Math.random() * 1.8,
+            seed: Math.random() * 6.28,
+          });
+        }
+      }
+
+      if (Math.random() < (reduced ? 0.12 : 0.3)) {
+        parts.push({
+          t: 's',
+          x: m.x - 30 - Math.random() * 90,
+          y: m.y + (Math.random() - 0.5) * 26,
+          vx: -1.1 - Math.random() * 1.4,
+          vy: -0.35 - Math.random() * 0.7,
+          life: 0,
+          max: 90 + Math.random() * 70,
+          size: 22 + Math.random() * 34,
+          seed: Math.random() * 6.28,
+        });
+      }
+    }
+
+    function drawGlow(m, power) {
+      // 嘴部焰心：一层加法混合的径向渐变，随火势脉动
+      var rad = 150 + Math.sin(performance.now() / 90) * 16 + power * 90;
+      var g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, rad);
+      g.addColorStop(0, 'rgba(255, 246, 205, 0.85)');
+      g.addColorStop(0.24, 'rgba(255, 176, 60, 0.5)');
+      g.addColorStop(0.58, 'rgba(255, 92, 20, 0.16)');
+      g.addColorStop(1, 'rgba(255, 60, 0, 0)');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, W, H);
+      var now = performance.now();
+      var firing = now < emittingUntil;
+
+      if (firing) spawn(now);
+
+      var m = mouthPoint();
+      // 火焰残影：整层叠加一遍很淡的暖色，让左半边有热浪感。
+      // 两端都必须收到 0，否则填充区在嘴上会切出一条竖直硬边。
+      if (firing || parts.length) {
+        var wash = ctx.createLinearGradient(m.x, 0, 0, 0);
+        wash.addColorStop(0, 'rgba(255, 108, 24, 0)');
+        wash.addColorStop(0.16, 'rgba(255, 108, 24, 0.09)');
+        wash.addColorStop(0.55, 'rgba(255, 84, 14, 0.035)');
+        wash.addColorStop(1, 'rgba(255, 60, 0, 0)');
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = wash;
+        ctx.fillRect(0, 0, m.x, H);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i];
+        p.life++;
+        var k = p.life / p.max;
+        if (k >= 1) {
+          parts.splice(i, 1);
+          continue;
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.t === 'f') {
+          p.vx *= 0.962;
+          p.vy = p.vy * 0.962 - 0.2; // 火往上飘
+          p.size *= 0.982;
+          var c = flameColor(k);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + 0.42 * (1 - k) + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.6, p.size), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.t === 'e') {
+          p.vx *= 0.99;
+          p.vy = p.vy * 0.99 + 0.045; // 火星有点重量
+          var flick = 0.55 + 0.45 * Math.sin(p.life * 0.5 + p.seed);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = 'rgba(255, 214, 140,' + 0.9 * (1 - k) * flick + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          p.vx *= 0.995;
+          p.vy = p.vy * 0.995 - 0.012;
+          p.size *= 1.012;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = 'rgba(30, 23, 19,' + 0.16 * (1 - k) * Math.min(1, k * 4) + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+
+      if (firing || parts.length) {
+        if (firing) drawGlow(m, Math.min(1, (now - (emittingUntil - fireDur)) / 260));
+        raf = requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+      }
+    }
+
+    // ── 主流程 ──────────────────────────────────────
+    var fireDur = 2600;
+
+    function after(ms, fn) {
+      timers.push(setTimeout(fn, ms));
+    }
+
+    function startRage() {
+      busy = true;
+      sizeCanvas();
+      layout();
+      ctx.clearRect(0, 0, W, H);
+      parts = [];
+      rage.hidden = false;
+
+      // 先摆到屏幕外（关掉过渡，避免从上一个位置滑过来）
+      dragon.style.transition = 'none';
+      placeOffscreen();
+      void dragon.offsetWidth;
+
+      after(30, function () {
+        dragon.style.transition = '';
+        place(0, 0, -1.5, 1); // 滑进来
+      });
+
+      // 蓄力后仰
+      after(reduced ? 200 : 760, function () {
+        place(geo.w * 0.045, -geo.h * 0.03, -6, 1.03);
+      });
+
+      // 点火
+      after(reduced ? 400 : 1140, function () {
+        rage.classList.add('is-hot');
+        document.documentElement.classList.add('is-burning');
+        emittingUntil = performance.now() + (reduced ? 800 : fireDur);
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(frame);
+      });
+
+      // 边喷边往前顶
+      after(reduced ? 600 : 1560, function () {
+        place(-geo.w * 0.02, geo.h * 0.02, 1.5, 1.01);
+      });
+
+      after(reduced ? 1200 : 2200, function () {
+        place(geo.w * 0.01, 0, -2, 1);
+      });
+
+      // 收势，飞走
+      after(reduced ? 1400 : 3900, function () {
+        emittingUntil = 0;
+      });
+
+      after(reduced ? 1600 : 4400, function () {
+        place(W * 0.42, -geo.h * 0.8, 16, 0.96);
+      });
+    }
+
+    function closeRage() {
+      rage.hidden = true;
+      rage.classList.remove('is-hot');
+      document.documentElement.classList.remove('is-burning');
+      timers.forEach(clearTimeout);
+      timers = [];
+      cancelAnimationFrame(raf);
+      parts = [];
+      ctx.clearRect(0, 0, W, H);
+      busy = false;
+    }
+
+    closeBtn.addEventListener('click', closeRage);
+
+    window.addEventListener('resize', function () {
+      if (!rage.hidden) {
+        sizeCanvas();
+        layout();
+      }
+    });
+
+    // ?dragon 直接放
+    if (/[?&]dragon\b/.test(location.search)) {
+      if (document.readyState === 'complete') startRage();
+      else
+        window.addEventListener('load', function () {
+          setTimeout(startRage, 400);
+        });
+    }
+  })();
+</script>

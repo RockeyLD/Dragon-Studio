@@ -1,0 +1,63 @@
+---
+/**
+ * 彩蛋：控制台留言。
+ * 只在浏览器里跑，不影响构建产物的大小 —— 一段 script 而已。
+ */
+import type { Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const zh = [
+  '🐉 Dragon Studio',
+  '你打开了控制台。说明你跟我一样，喜欢把东西拆开看看里面。\n',
+  '这里没什么秘密，除了三个：',
+  '  · 在键盘上敲 dragon',
+  '  · 按一下 C',
+  '  · 找一个不存在的页面',
+  '',
+  '祝你玩得开心。 — Rock',
+].join('\n');
+
+const en = [
+  '🐉 Dragon Studio',
+  "You opened the console. So you're the type who takes things apart.\n",
+  "There's nothing hidden here, except three things:",
+  '  · type dragon',
+  '  · press C',
+  '  · find a page that does not exist',
+  '',
+  'Have fun. — Rock',
+].join('\n');
+
+const msg = lang === 'zh' ? zh : en;
+---
+
+<script is:inline define:vars={{ msg }}>
+  (function () {
+    // 只在第一次访问的会话里打，别刷屏
+    try {
+      if (sessionStorage.getItem('ds:console-seen') === '1') return;
+      sessionStorage.setItem('ds:console-seen', '1');
+    } catch (e) {}
+
+    var head = 'font:600 15px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color:#2be0ff;';
+    var body =
+      'font:12.5px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color:#9fb6c2;';
+
+    var lines = msg.split('\n');
+    var title = lines.shift();
+
+    console.log('%c' + title, head + 'font-size:19px;');
+    lines.forEach(function (line) {
+      if (!line.trim()) {
+        console.log('');
+        return;
+      }
+      // 三个线索用品牌色标出来
+      console.log('%c' + line, body + (line.trim().startsWith('·') ? 'color:#7fe3f5;' : ''));
+    });
+  })();
+</script>
