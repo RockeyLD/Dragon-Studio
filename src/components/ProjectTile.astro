@@ -45,7 +45,18 @@ const { project, lang } = Astro.props;
     />
   </div>
   <span class="tile__cap">
-    <span class="tile__title">{project.title}</span>
+    <span class="tile__meta">
+      <span class="tile__title">{project.title}</span>
+      {
+        project.tags.length > 0 && (
+          <span class="tile__tags">
+            {project.tags.map((t) => (
+              <span class="tile__tag">{t}</span>
+            ))}
+          </span>
+        )
+      }
+    </span>
     <svg class="tile__arrow" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M2 8h11M9 4l4 4-4 4"
@@ -111,6 +122,14 @@ const { project, lang } = Astro.props;
     pointer-events: none;
   }
 
+  .tile__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+
   .tile__title {
     font-family: var(--font-display);
     font-size: clamp(17px, 1.5vw + 4px, 21px);
@@ -119,8 +138,31 @@ const { project, lang } = Astro.props;
     line-height: 1.22;
     color: #f2fbff;
     text-wrap: balance;
-    max-width: 82%;
+    max-width: 92%;
     text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+
+  /* 标签压在图上，得自带一点底色和描边才在亮图上看得见 */
+  .tile__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tile__tag {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: #d6eef7;
+    background: rgba(3, 8, 11, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 3px;
+    padding: 4px 6px 3px;
+    white-space: nowrap;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
   }
 
   .tile__arrow {
