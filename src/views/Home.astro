@@ -207,9 +207,10 @@ const projects = all.sort((a, b) => a.data.order - b.data.order);
     padding-bottom: clamp(52px, 8vw, 104px);
   }
 
+  /* 三件作品时 1048px 容器要排成 3 列，单列最小只能给 330px */
   .projects__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
     gap: clamp(14px, 1.8vw, 22px);
   }
 
