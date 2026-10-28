@@ -5,7 +5,7 @@ year: '2026'
 status: released
 tagline: 一个很普通的上学日：回群消息、考数学、走回家。然后你睡着了。
 summary: 关于发作性睡病的互动短片。你在群里打字，字会自己坏掉；你在考场上写字，屏幕会毫无预告地黑下去。全程单文件 Three.js。
-tags: ['中文', '交互', 'Three.js']
+tags: ['中文']
 thumbnail:
   image: /thumbnails/one-ordinary-day.jpg
   accent: '#5a7fb8'

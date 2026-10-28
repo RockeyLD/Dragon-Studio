@@ -5,7 +5,7 @@ year: '2026'
 status: released
 tagline: One ordinary school day. You answer the group chat, sit a maths exam, walk home. Then you simply fall asleep.
 summary: An interactive piece about narcolepsy. You type into the class chat and the words rot as they leave you; you write an exam answer and the screen goes black without warning. A single Three.js file.
-tags: ['Chinese', 'Interactive', 'Three.js']
+tags: ['Chinese']
 thumbnail:
   image: /thumbnails/one-ordinary-day.jpg
   accent: '#5a7fb8'

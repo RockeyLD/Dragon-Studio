@@ -5,7 +5,7 @@ year: '2025'
 status: released
 tagline: Every recipe in a merging game, laid out as one star map you can drag, zoom and search.
 summary: A community encyclopedia for a merging game. Every element and recipe is parsed from the game's own source at runtime — nothing hand-copied, so when the game updates, the encyclopedia follows.
-tags: ['English', 'Data', 'Canvas']
+tags: ['English']
 thumbnail:
   image: /thumbnails/shrimps-alchemy.jpg
   accent: '#4fc3f7'
