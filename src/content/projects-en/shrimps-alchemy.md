@@ -15,7 +15,7 @@ links:
     href: 'https://rockeyld.github.io/Shrimp-s-Alchemy-Encyclopedia/'
   - label: Source
     href: 'https://github.com/RockeyLD/Shrimp-s-Alchemy-Encyclopedia'
-order: 2
+order: 3
 draft: false
 ---
 

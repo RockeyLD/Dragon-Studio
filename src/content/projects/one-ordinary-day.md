@@ -15,7 +15,7 @@ links:
     href: 'https://rockeyld.github.io/One-Ordinary-Day/'
   - label: 源码
     href: 'https://github.com/RockeyLD/One-Ordinary-Day'
-order: 0
+order: 1
 draft: false
 ---
 

@@ -16,7 +16,7 @@ links:
   - label: Source
     href: 'https://github.com/RockeyLD/Tear-Cipher'
 featured: true
-order: 1
+order: 2
 draft: false
 ---
 
