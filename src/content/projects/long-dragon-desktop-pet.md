@@ -51,9 +51,9 @@ Sleepy mode 一开，全部躺下、缩到一半大小，让出桌面。
 
 ## 下载
 
-当前版本 `0.2.1`，装完会自动更新。
+装完会自动更新。
 
-- **Windows**：`Long-Dragon-Setup-0.2.1.exe`，双击装完桌面有快捷方式。找不到龙就看系统托盘，右键出所有选项。
-- **macOS**：`Long-Dragon-0.2.1-arm64-mac.zip`，解压拖进 Applications。没做公证，第一次要右键 → 打开。
+- **Windows**：双击安装包，装完桌面有快捷方式。找不到龙就看系统托盘，右键出所有选项。
+- **macOS**：解压后拖进 Applications。第一次打开需要右键 → 打开。
 
 MIT 协议，源码在 GitHub。

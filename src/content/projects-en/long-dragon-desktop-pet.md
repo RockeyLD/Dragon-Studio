@@ -51,9 +51,9 @@ Sleepy mode lies them all down at half size to clear your desktop.
 
 ## Download
 
-Currently `0.2.1`; it updates itself after that.
+It updates itself after installation.
 
-- **Windows**: `Long-Dragon-Setup-0.2.1.exe`. Double-click and you're done; a desktop shortcut appears. Can't see the dragon? Check the system tray — right-click the icon for all options.
-- **macOS**: `Long-Dragon-0.2.1-arm64-mac.zip`, unzip and drag into Applications. The build is not notarized, so right-click → Open the first time.
+- **Windows**: double-click the installer and you're done; a desktop shortcut appears. Can't see the dragon? Check the system tray — right-click the icon for all options.
+- **macOS**: unzip and drag into Applications. Right-click → Open the first time.
 
 MIT licensed, source on GitHub.

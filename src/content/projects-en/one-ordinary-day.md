@@ -42,17 +42,3 @@ The screen goes fully black — no caption, no explanation, no countdown. An ear
 
 The blackout is a mutex, and it is not re-entrant. Trigger it while one is running and the second call is silently dropped, so anything that must continue afterwards has to poll and retry. That exact bug used to hard-lock the exam.
 
-## Worth mentioning technically
-
-- **Single file.** A 270 KB `index.html` with CSS, JS, icons and textures inlined. The only external request is Three.js 0.149.0 from jsDelivr.
-- **Colour grade layer.** `#grade` sits between the 3D canvas and every UI layer, stacking a tint veil, a vignette and `feTurbulence` film grain from three CSS variables. Five acts, five presets: dawn cold blue, afternoon warm grey, neutral-cool exam, amber dusk, and darker still after the blackout.
-- **All sound is synthesised.** Hum, keys, footsteps, brakes, horns built live in WebAudio. Zero audio files.
-- **Input is real DOM.** The chat runs in an actual input; exam answers are editable text rather than painted glyphs. IME composition gets its own state machine and a 350 ms watchdog.
-- **Worlds are hot-swapped.** One shared `WebGLRenderer`; each act is a `{scene, cam, update}` object and the loop just swaps them.
-- **The intro** replays the Dragon Studio opening. Any click skips it, as does `?skip=1`.
-- Jump straight to a moment with `?shot=desk|corridor|classroom|exam|street&still=1`.
-
-## Deliberately not built
-
-- No teaching. No statistics, no symptom list, no closing appeal to "be more understanding".
-- No save state. A fifteen-minute walk is meant to be walked again from the start.

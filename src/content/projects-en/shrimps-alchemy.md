@@ -40,13 +40,3 @@ The author changes something, the encyclopedia needs no update.
 - Elements never used as an ingredient: dashed red border
 - Elements outside any category: translucent green, so the gaps are visible
 
-## Worth mentioning technically
-
-- Single file. A hand-written force layout on Canvas, no visualization library.
-- Once the layout settles it keeps a very light drift, so the graph never looks frozen.
-- Dark and light themes, with a separate palette for the canvas.
-- Icons go through CSS masks — adding one means dropping an SVG into `Image/`.
-
-## An honest caveat
-
-This project lives or dies by the game's author. The day they change the source format, the parser has to change with it.
