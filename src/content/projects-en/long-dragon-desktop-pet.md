@@ -15,7 +15,7 @@ links:
     href: 'https://github.com/RockeyLD/long-dragon-desktop-pet/releases/latest'
   - label: Source
     href: 'https://github.com/RockeyLD/long-dragon-desktop-pet'
-order: 0
+order: 1
 draft: false
 ---
 
